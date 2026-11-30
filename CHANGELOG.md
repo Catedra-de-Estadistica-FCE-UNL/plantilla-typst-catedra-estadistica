@@ -5,6 +5,7 @@ Al cambiar la versión hay que actualizar el import de los documentos (`@local/p
 
 ## Sin publicar
 
+- Fuente: `Source Sans Pro` (la que trae typst.app) en lugar de `Source Sans 3`. Se republica como 0.1.0.
 - `tp` y `examen`: `--input resolucion=true|false` al compilar fuerza la versión con o sin soluciones.
 
 ## 0.1.0 — 2026-11-30

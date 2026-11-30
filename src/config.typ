@@ -14,7 +14,7 @@
 // Paleta activa (usar dentro de `context`).
 #let tema() = cfg.get().asignatura.paleta
 
-#let fuentes = ("Source Sans 3",)
+#let fuentes = ("Source Sans Pro",)  // nombre con el que la trae typst.app (Source Sans 3 es la misma fuente renombrada)
 
 #let meses = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
   "agosto", "septiembre", "octubre", "noviembre", "diciembre")

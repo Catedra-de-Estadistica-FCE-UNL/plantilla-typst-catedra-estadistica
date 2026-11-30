@@ -9,7 +9,7 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 #show: tp.with(asignatura: "ea", numero: 2, unidad: 2, titulo: [Regresión y asociación])
 ```
 
-- **Fuente requerida:** **Source Sans 3**.
+- **Fuente:** **Source Sans Pro** (viene incluida en typst.app; en local hay que instalarla. Es la versión anterior de Source Sans 3, con su nombre viejo).
 - **Ejemplos:** en `ejemplos/` hay documentos de prueba. Se compilan con `typst compile --root . ejemplos/tp.typ`.
 - **Documentos reales:** están en el repo `catedra-estadistica`, en `typst/<Materia>/`. Son la mejor referencia de uso. La estructura replica la del Drive:
   - en la raíz: `Banners/`, consignas AATD, `Modalidad de Cursado/` y el programa;
