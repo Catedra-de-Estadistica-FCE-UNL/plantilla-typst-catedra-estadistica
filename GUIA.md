@@ -1,0 +1,299 @@
+# Paquete `catedra` — guía para escribir documentos
+
+Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadística (FCE-UNL) con el paquete `catedra`.
+
+**Regla central: el documento final no lleva formato directo.** Nada de `rgb(...)`, `text(fill: ...)`, `place(...)`, `set page`, `block(fill: ...)` ni `#let` de estilo. Todo sale de una plantilla y de componentes. Si falta un componente, se agrega al paquete (`src/`) y se documenta acá; no se resuelve dentro del documento.
+
+```typ
+#import "@local/catedra:0.1.0": *
+#show: tp.with(asignatura: "ea", numero: 2, unidad: 2, titulo: [Regresión y asociación])
+```
+
+- **Fuente requerida:** **Source Sans 3**.
+- **Ejemplos:** en `ejemplos/` hay documentos de prueba. Se compilan con `typst compile --root . ejemplos/tp.typ`.
+- **Documentos reales migrados:** están en `typst/<Materia>/Materiales linkeados al aula virtual/`. Son la mejor referencia de uso. La estructura replica la del Drive:
+  - en la raíz: banners, consignas AATD, modalidad de cursado y programa;
+  - subcarpetas: `Actividades introductorias/`, `Base de datos AATD1/`, `Cuadernos interactivos de estudio/`, `Guiones de clase/` y `TP y resoluciones/`;
+  - cada documento es una carpeta con su `main.typ`.
+
+---
+
+## 1. Asignaturas y paletas
+
+`asignatura:` define:
+- el nombre en encabezados;
+- la carrera en el pie;
+- el rótulo de `lectura[...]`;
+- la paleta.
+
+| clave | nombre | carrera (pie) | `lectura` | paleta |
+|---|---|---|---|---|
+| `"ea"` | Estadística para Administradores | Licenciatura en Administración | Lectura para decidir. | `azul-coral` |
+| `"ei"` | Estadística I | Licenciatura en Economía | Lectura económica. | `verde-naranja` |
+| `"ie"` | Inferencia Estadística | — | — | `fce` (azul FCE / naranja FHUC) |
+| `"catedra"` | Cátedra de Estadística | — | — | `pizarra` (gris) |
+
+- **Ajustar sin registrar:** `asignatura: ("ea", (nombre: "Estadística"))`.
+- **Asignatura nueva:** agregarla en `src/asignaturas.typ`.
+- **Paleta nueva:** agregarla en `src/paletas.typ` con `crear-paleta(primario:, acento:, ...)`. Los roles que no se indican se derivan solos.
+
+**Roles de color**:
+
+| rol | uso |
+|---|---|
+| `primario`, `acento` | color principal y de contraste |
+| `tinta`, `secundario` | texto y texto atenuado |
+| `primario-suave`, `acento-suave`, `neutro-suave` | fondos |
+| `recurso(-suave)`, `lectura(-suave)`, `ok(-suave)` | recursos del aula, lecturas, resoluciones |
+| `primario-claro`, `primario-medio`, `primario-oscuro` | variantes del primario |
+| `linea`, `cebra`, `grilla` | filetes, filas alternas, grilla de gráficos |
+
+**Acceso a los colores:**
+- Los componentes que aceptan `color:` reciben un rol: `"primario"`, `"acento"`, `"neutro"`, `"recurso"`, `"lectura"`, `"ok"`.
+- Solo para **dibujos propios** que no existen en el paquete (por ejemplo, el tablero de Grano Litoral): `#let p = colores("ea")` y luego `p.primario`. Dentro de `context` también sirve `tema()`.
+
+---
+
+## 2. Plantillas (una por documento, con `#show:`)
+
+Parámetros comunes a todas:
+- `version: auto`: muestra en el pie "Versión <mes> <año>" de la compilación. También acepta `"noviembre 2026"` o `none`.
+- `guiones: true`: separación en sílabas al justificar. Con `false` se desactiva, como en TP2, TP3, U2 y U3.
+
+### `cuaderno` — Cuaderno Interactivo de Estudio
+```typ
+#show: cuaderno.with(asignatura: "ea", unidad: 2, titulo: [Regresión y asociación: relacionar variables para decidir],
+  formulas-con-unidad: true)   // numera las fórmulas "2-1", "2-2"...
+
+Texto de introducción.
+#resultados([Distinguir relaciones...], [Interpretar diagramas...])   // RA1, RA2...; numeros: (1, 2, 3, 8, 9) si no son correlativos
+#hoja-de-ruta()
+#pagebreak()
+#sec(none, [Sobre los ejemplos y la notación], min: 5, oculta: true)   // tramo inicial sin barra
+#sec("2.1", [¿Relación determinística o estadística?], min: 10, video: 4)
+```
+
+- `sec(numero, titulo, min:, video:, oculta:, ruta:)`: barra de sección más la línea "⏱ Tiempo estimado…". Registra la sección en la hoja de ruta. `ruta:` permite otro título para la hoja.
+- `hoja-de-ruta()`: tabla automática con secciones, tiempos, páginas (con enlace) y total. **Nunca** se escriben los tiempos a mano.
+- Cierre de la unidad: `#ideas-clave([...], [...])`.
+
+### `tp` — Trabajo Práctico
+```typ
+#show: tp.with(asignatura: "ea", numero: 2, unidad: 2, titulo: [Regresión y asociación],
+  resolucion: true,            // muestra las solucion[...] (versión con resoluciones)
+  resoluciones: "verde")       // estilo de caja: "verde" (TP2, TP3) o "mostaza" (TP1)
+
+#consignas[
+  - Las actividades no se entregan...
+  - #semaforo-ia(declaracion: [Si se usa IA, la entrega incluye...])
+]
+#aviso-resoluciones()          // solo aparece con resolucion: true
+```
+
+### `consigna` — actividades evaluativas (AATD u otras)
+```typ
+#show: consigna.with(asignatura: "ea", numero: 1, titulo: [Un tablero estadístico para decidir el 2027],
+  ficha: (([Modalidad], [Grupal, 5 integrantes]), ([Unidades], [1, 2 y 3])))
+== Etapa 1 · Entender los datos #h(1fr) #semaforo("ambar")
+```
+
+Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la Toma de Decisiones]`.
+
+### `examen` — parciales y finales (semántica del paquete de parciales)
+```typ
+#show: examen.with(tipo: "parcial", asignatura: "ie", numero: 1, tema: 1, fecha: "24/09/2026",
+  tribunal: "Perren, Santorrone, Tedesca", tiempo: "120 min", resolucion: false, comentarios: false)
+```
+
+| parámetro | valores |
+|---|---|
+| `tipo` | `"parcial"` o `"final"` |
+| `condicion` | solo en finales: `"regular"` o `"libre"` |
+| `recuperatorio` | `true` en parciales recuperatorios |
+| `preambulo` | `auto` (consignas estándar FCE), `none` o contenido propio |
+| `numeros` | `"punto"` para parciales viejos escritos con punto decimal en `$...$` |
+
+### `documento` — modalidad, programas, protocolos, acuerdos, guías
+```typ
+#show: documento.with(asignatura: "catedra", titulo: [Protocolo de edición del aula virtual],
+  subtitulo: [Para todas las asignaturas de la cátedra], sup: [Cátedra de Estadística · FCE-UNL])
+```
+
+| `portada:` | página y títulos | uso |
+|---|---|---|
+| `"sobria"` (por defecto) | rótulo, título y filete; 11 pt; pie con línea, versión y página; `=` con filete; viñetas ■ | protocolos, acuerdos |
+| `"institucional"` | UNL / FCE / Departamento centrado; encabezado "detalle · FCE – UNL"; número de página; `=` de color | programas |
+| `"banda"` | banda con recuadro de acento (`rotulo: [CURSADO]`); `=` como barra numerada | modalidad de cursado |
+| `"numero"` | banda con número gigante (`rotulo: "3"`) | — |
+
+- `detalle:` es el texto del encabezado de página.
+- `numerar: auto` produce "1." y "1.1"; `none` deja los títulos sin número.
+- En programas, `detalle: [Estadística – Lic. en Economía – Año lectivo 2027]`.
+
+---
+
+## 3. Actividades (tp y examen)
+
+```typ
+#actividad(titulo: [Capacitación y ventas], ra: (1, 2, 3), ia: "rojo", tiempo: [1 h])
+#contexto(para: [¿Para qué se hace?])[Situación…  #sit("i")[Caso 1]]
++ Primer inciso.
+  #solucion[Resolución del inciso a.]
++ Segundo inciso.
+  + Sub-inciso (i).
+6. Inciso que retoma la numeración en f) (útil si la lista se corta con una tabla)
+#solucion[#inc[a] Resolución en prosa… #inc[b] …]
+```
+
+**Encabezado:**
+- `actividad(...)` se numera sola. El enunciado puede ir a continuación, como en los TP, o como cuerpo `[...]`, como en los exámenes.
+- Parámetros: `titulo`, `puntos` (examen), `tiempo`, `ra` (`(1, 2)` se muestra "RA1 · RA2"; también acepta contenido) e `ia`.
+- `ia`: `"rojo"`, `"ambar-claro"`, `"ambar"`, `"verde-claro"`, `"verde"` (o 0–4). Agrega la franja "USO DE IA".
+
+**Incisos:** siempre con `+`; nunca con letras a mano. En `tp` se muestran como insignias a); en `examen`, como letras a. de color.
+
+**Soluciones y anotaciones:**
+- `solucion[...]`: se muestra solo con `resolucion: true`. El título se arma solo: "RESOLUCIÓN POSIBLE · ACTIVIDAD n · INCISO b" en TP y "SOLUCIÓN …" en examen.
+- `inc[a]`: rótulo de inciso dentro de una resolución en prosa.
+- `comentario("Nombre")[...]`: nota interna; se muestra solo con `comentarios: true`.
+
+**Otros componentes:**
+- **Dentro de soluciones:** `conclusion[...]`, `evaluacion[...]`, `verdadero`, `falso`.
+- **Enunciados:** `vof("a")[enunciado]` (sin letra se numera solo) y `vf("V")`.
+- **Demostraciones:** `pasos(($...$, $...$), titulo: [...])` arma una tabla de pasos con la justificación en blanco; `just([...], [...])` produce la lista (1), (2).
+- **Encuadre:** `consignas[...]`, `semaforo-ia(declaracion: auto | none | [...])`, `luces(n)`, `semaforo(n)`, `tabla-ia()`.
+
+---
+
+## 4. Componentes de contenido
+
+**Cajas**
+- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`.
+- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true` y `en-linea: true` (título en negrita en la misma línea).
+- `caja(titulo, cuerpo, color:, partir:)`: base de las anteriores.
+- `recuadro([Título])[...]`: fondo suave con filete de acento.
+- `pregunta("En la gestión")[¿...?]` y `argumentar("Contraejemplo")[...]`.
+- `formula("Media", $overline(X) = ...$)`: se numera sola; `numero:` fuerza otro número.
+- `prop("Título")[Enunciado][($paso$, [justificación]), ...]`: proposición con demostración. Admite `cierre:`.
+- `lectura[...]`: rótulo según la asignatura.
+- `subsec[Título]`, `ttl[Título chico]`.
+- `etiqueta[Todo el equipo]`, `circulo(3, color: "recurso")`, `destacar[texto]`.
+- `enlace("url")[Texto]`: enlace destacado y centrado.
+- `ficha(([rótulo], [valor]), ...)`, `kpi([VENTAS], [\$ 12,3 M], detalle: [...])`.
+- `momento([1 · ANTES], [de cada clase], color: "acento")[...]`: para varios, un `grid` de columnas `1fr` dentro de un `block(height: ...)`.
+- `resultados(...)`, `ideas-clave(...)`.
+
+**Recursos del aula virtual**
+- `video([Título], "url", dur: [5 min])[Descripción]`.
+- `recurso([Título], "url", etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none)[Descripción]`.
+- `leer([Referencia], [Capítulo], "url")[Por qué leerlo]`.
+
+**Tablas**
+
+`tabla(encabezado, ..filas, ...)`
+- Encabezado y filas son arreglos; `encabezado: none` deja la tabla sin encabezado.
+- **Los números se pasan como números** y se formatean solos con coma decimal.
+- Opciones:
+
+| opción | efecto |
+|---|---|
+| `titulo:`, `fuente:`, `obs:` | título arriba; fuente y observación abajo |
+| `columnas:` | arreglo de anchos o cantidad de columnas |
+| `alinear:` | alineación de las columnas |
+| `total: true` | última fila en negrita |
+| `ancho: 100%` | ocupa el ancho completo |
+| `partir: true` | permite cortar entre páginas |
+| `tam: 9.5pt` | tamaño de letra |
+| `filetes:` | filete bajo cada fila (auto: sí en sobria e institucional) |
+| `cebra:` | filas alternas |
+| `inset:` | relleno de las celdas |
+| `destacar-primera: true` | primera columna con fondo suave y en color |
+
+```typ
+#tabla(([Plan], [2024], [2025]), ([Básico], 23.9, 25.8), ([Total], 69.2, 66.6),
+  titulo: [Ingresos por plan (millones de \$)], fuente: [Empresa (datos ficticios).], total: true)
+```
+
+**Figuras y referencias**
+- Cuadernos: `figura([Título], grafico, fuente: [...], obs: [...])`, con título centrado.
+- TP: `grafico([Título], grafico, [Fuente], obs: [...])`, enmarcado con título a la izquierda.
+- `fuente[...]` y `obs[...]` sueltos.
+
+**Números**
+- `num(x, dec: 2)` → "0,50" (el punto de miles va desde 5 cifras). `pct(12.5)` → "12,5 %". `precio(28050)` → "\$ 28.050".
+- En `$...$` se escribe con coma (`0,15`).
+
+**Matemática**
+- `media`, `esp`, `var`, `ecm`, `sesgo`, `iid`.
+- `Pos`, `Me`, `Mo`, `RIC`, `CV`.
+- `dBin`, `dBernoulli`, `dPoisson`, `dExp`, `dGamma`, `dNormal`, `dF`.
+
+---
+
+## 5. Gráficos (Typst puro, a partir de datos)
+
+Todos toman los colores de la paleta y calculan la escala si no se indica. `min:`, `max:` y `paso:` la fijan (en la caja y el bidireccional, `desde:` y `hasta:`). `ancho:` y `alto:` ajustan el tamaño; `xlab:` e `ylab:` son los rótulos de los ejes.
+
+| función | datos y opciones |
+|---|---|
+| `barras(cats, serie1, serie2, leyenda: ([A], [B]), dec: 1, sufijo:, colores:, ancho-barra:)` | barras verticales con ejes, simples o agrupadas |
+| `barras-h((("Situación", 61), ("Otro", 12)), max:, sufijo:)` | barras horizontales sin ejes |
+| `barras-v((("1.er trim.", 38), ("2.º trim.", 52)), max:)` | columnas simples sin ejes |
+| `bastones(valores, frecuencias)` | variable discreta |
+| `histograma(bordes, frecuencias, densidad:, etiquetas:, relleno:, borde:, miles:, corte:)` | `bordes` tiene un elemento más que `frecuencias` |
+| `lineas(etiquetas, serie1, (v: serie2, color: p.acento, grosor: 1.3pt, trazo: (paint: ..., dash: "dashed"), puntos: false), leyenda:, cada: 2, sombra: (i0, i1), grosor:, radio:, miles:, eje-y:)` | series de tiempo; `none` corta la línea |
+| `referencias(((t, color), ...), linea: true)` | leyenda suelta |
+| `dispersion(((x, y), ...), recta: (a, b), cero:, xmin:, xmax:, xpaso:, ymin:, ymax:, ypaso:, radio:)` | dispersión y residuos |
+| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:)` | diagrama de caja |
+| `torta((("Efectivo", 45), ("Débito", 30, color)), sufijo: " %")` | torta; el tercer elemento opcional es el color |
+| `lorenz(p-acum, q-acum)` | curva de Lorenz |
+| `bidireccional(cats, variaciones, xlab:)` | variaciones +/− |
+| `normal(desde: -1.6, hasta: 1.6)` | curva normal con un tramo sombreado |
+
+---
+
+## 6. Banner (archivo propio, 900 × 300 pt)
+
+```typ
+#import "@local/catedra:0.1.0": *
+#banner(asignatura: "ei", numero: 1, titulo: [Un informe técnico con datos económicos],
+  detalle: [Actividad Aplicada para la Toma de Decisiones · Grupal · Unidades 1 y 2],
+  datos: (([COEF. DE GINI], [0,621]), ([VARIACIÓN REAL], [▲ 8,8 %], true)),
+  graficos: ("histograma", "lorenz"))
+```
+
+| parámetro | qué controla | valores |
+|---|---|---|
+| `datos` | fila superior | una tarjeta ancha o dos chicas; el tercer elemento `true` resalta el valor |
+| `graficos` | fila inferior | `"normal"`, `"cola"`, `"histograma"`, `"columnas"`, `"tendencia"`, `"lorenz"`, `"dispersion"` o contenido |
+| `sigla` | rótulo grande | por defecto `"AATD"` |
+| `seccion` | rótulo superior | por defecto `[Actividades evaluativas]` |
+| `boton` | botón inferior | por defecto `[Ir a la consigna →]`; `none` lo quita |
+
+---
+
+## 7. Criterios al escribir
+
+- Una plantilla por documento.
+- **Antes de escribir algo a mano**, buscar el componente: tablas con `tabla`, recuadros con `tener`/`recuadro`/`caja`, incisos con `+`, soluciones con `solucion`, gráficos con `graficos`.
+- Números en tablas y gráficos como números, no como texto.
+- Datos ficticios: indicarlo en la fuente.
+- No repetir textos que ya ponen las plantillas: encabezado, pie, versión, consignas de examen, aviso de resoluciones.
+- Los dibujos únicos (por ejemplo, el tablero de Grano Litoral o la réplica de la portada del aula) se definen al comienzo del documento con `#let p = colores(...)`. Si se repiten en más de un documento, se pasan al paquete.
+
+## 8. Estructura del paquete
+
+```
+lib.typ              punto de entrada (reexporta todo)
+src/paletas.typ      crear-paleta, paletas registradas, series
+src/asignaturas.typ  registro de asignaturas, colores()
+src/config.typ       estado del documento, tema(), num, pct, versión
+src/ia.typ           semáforo de IA
+src/bloques.typ      cajas, recursos, tablas, figuras, fichas, kpi, ideas clave
+src/actividad.typ    actividad, solucion, incisos y elementos de evaluación
+src/graficos.typ     gráficos
+src/mate.typ         notación estadística
+src/plantillas.typ   documento, cuaderno, tp, consigna, examen, sec, hoja-de-ruta
+src/banner.typ       banner
+ejemplos/            documentos de prueba (excluidos del paquete)
+```
