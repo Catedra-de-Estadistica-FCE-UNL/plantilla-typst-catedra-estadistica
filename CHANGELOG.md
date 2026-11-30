@@ -3,6 +3,10 @@
 Cada versión publicada en typst.app lleva un tag `vX.Y.Z` en este repo.
 Al cambiar la versión hay que actualizar el import de los documentos (`@local/plantilla-typst-catedra-estadistica:X.Y.Z`).
 
+## Sin publicar
+
+- `tp` y `examen`: `--input resolucion=true|false` al compilar fuerza la versión con o sin soluciones.
+
 ## 0.1.0 — 2026-11-30
 
 Primera versión. El paquete se llama `plantilla-typst-catedra-estadistica` (antes `catedra`).

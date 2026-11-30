@@ -56,6 +56,9 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 
 ## 2. Plantillas (una por documento, con `#show:`)
 
+Versión con o sin soluciones (tp y examen): además del parámetro `resolucion:`, se puede forzar al compilar con
+`typst compile --input resolucion=true main.typ` (o `false`). Así se generan los dos PDF sin editar el documento.
+
 Parámetros comunes a todas:
 - `version: auto`: muestra en el pie "Versión <mes> <año>" de la compilación. También acepta `"noviembre 2026"` o `none`.
 - `guiones: true`: separación en sílabas al justificar. Con `false` se desactiva, como en TP2, TP3, U2 y U3.

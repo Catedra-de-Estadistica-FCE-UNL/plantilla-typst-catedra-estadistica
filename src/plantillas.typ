@@ -181,6 +181,13 @@
   none
 }
 
+// Permite elegir la versión al compilar sin tocar el documento:
+//   typst compile --input resolucion=true main.typ   (o false)
+#let _resolucion(valor) = {
+  let r = sys.inputs.at("resolucion", default: none)
+  if r == none { valor } else { r in ("true", "si", "sí", "1") }
+}
+
 // ---------------------------------------------------------------------------
 // Núcleo común
 // ---------------------------------------------------------------------------
@@ -305,6 +312,7 @@
 //   resoluciones: "verde" | "mostaza" (estilo de las cajas de resolución)
 // ---------------------------------------------------------------------------
 #let tp(asignatura: "ea", numero: 1, unidad: none, titulo: none, resolucion: false, resoluciones: "verde", version: auto, guiones: true, doc) = {
+  let resolucion = _resolucion(resolucion)
   let a = resolver-asignatura(asignatura)
   let p = a.paleta
   let sub = if unidad != none or titulo != none [#if unidad != none [Unidad #unidad]#if unidad != none and titulo != none [ · ]#titulo]
@@ -390,6 +398,7 @@
   doc,
 ) = {
   assert(tipo in ("parcial", "final"), message: "tipo inválido: " + tipo)
+  let resolucion = _resolucion(resolucion)
   let a = resolver-asignatura(asignatura)
   let p = a.paleta
   let nombre = if tipo == "parcial" {
