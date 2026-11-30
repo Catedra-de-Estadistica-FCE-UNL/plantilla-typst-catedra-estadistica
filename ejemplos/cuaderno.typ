@@ -10,7 +10,6 @@ Las organizaciones generan datos todo el tiempo: ventas, turnos, legajos, encues
 )
 
 #hoja-de-ruta()
-#pagebreak()
 
 #sec(none, [Video introductorio y sobre los ejemplos], min: 10, video: 5, oculta: true)
 #video([Mirar para decidir], "https://youtu.be/uHEkJwdsBMM", dur: 5)[Un video para empezar: qué preguntas de la administración se responden con estadística descriptiva.]

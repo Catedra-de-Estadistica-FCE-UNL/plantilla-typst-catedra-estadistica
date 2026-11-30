@@ -201,6 +201,9 @@
   show: titulos.with(p)
   show: d => if incisos != none { reglas-incisos(incisos, p, d) } else { d }
   set heading(numbering: numerar)
+  // secciones y fórmulas son figuras (para poder citarlas), pero se muestran tal cual, sin centrar
+  show figure.where(kind: "catedra-sec"): it => align(start, it.body)
+  show figure.where(kind: "catedra-formula"): it => align(start, it.body)
   cfg.update((asignatura: a, tipo: tipo, estilo: estilo, resolucion: resolucion, resoluciones: resoluciones, comentarios: comentarios) + extra)
   inicio
   doc
@@ -258,14 +261,20 @@
     [#a.banner · Cuaderno Interactivo de Estudio], titulo)
   _documento(a, "cuaderno", "Cuaderno Interactivo de Estudio · Unidad " + str(unidad),
     _pagina-banda(a, [Unidad #unidad: #titulo], version), r.fondo, _titulos-banda, v(r.espacio), none, guiones: guiones,
-    extra: (prefijo-formulas: if formulas-con-unidad { str(unidad) + "-" } else { "" }), doc)
+    extra: (unidad: unidad, prefijo-formulas: if formulas-con-unidad { str(unidad) + "-" } else { "" }), doc)
 }
 
 // Sección de cuaderno con tiempo estimado. Alimenta la hoja de ruta.
-//   sec("1.1", [¿Qué es la estadística?], min: 5)          video: minutos de video incluidos
-//   sec(none, [Video introductorio], min: 10, video: 5, oculta: true)  (solo registra y muestra el tiempo)
-//   ruta: título distinto para la hoja de ruta
-#let sec(numero, titulo, min: 0, video: 0, oculta: false, ruta: auto) = context {
+//   sec([¿Qué es la estadística?], min: 5)                  se numera sola: 1.1, 1.2... (unidad.n)
+//   sec([Medidas de posición], min: 10)<s-posicion>         etiqueta para citarla: «@s-posicion» → «sección 1.9»
+//   sec(none, [Video introductorio], min: 10, video: 5, oculta: true)  sin número (solo registra y muestra el tiempo)
+//   sec("1.1", [...])                                        número explícito (forma anterior)
+//   video: minutos de video incluidos · ruta: título distinto para la hoja de ruta
+#let _texto-sec(n) = context {
+  let u = cfg.get().at("unidad", default: none)
+  if u != none [#u.#n] else [#n]
+}
+#let _cuerpo-sec(numero, titulo, min, video, oculta, ruta) = context {
   let p = tema()
   [#metadata((num: numero, titulo: if ruta == auto { titulo } else { ruta }, min: min, video: video))<catedra-sec>]
   let tiempo = if min > 0 {
@@ -273,22 +282,33 @@
   }
   if not oculta {
     v(10pt)
-    block(sticky: true, breakable: false)[
-      #block(below: 4pt, grid(columns: if numero != none { (1.35cm, 1fr) } else { (1fr,) }, rows: 0.95cm,
+    // el tiempo va pegado a la barra (es de la sección) y separado de lo que sigue
+    block(sticky: true, breakable: false, below: 16pt)[
+      #block(below: 3pt, grid(columns: if numero != none { (1.35cm, 1fr) } else { (1fr,) }, rows: 0.95cm,
         fill: if numero != none { (p.acento, p.primario) } else { p.primario }, align: horizon,
         ..if numero != none { (align(center, text(fill: white, weight: "bold", size: 12pt, numero)),) },
         pad(left: 10pt, text(fill: white, weight: "bold", size: 12.5pt, titulo))))
       #tiempo]
   } else { tiempo }
 }
+#let sec(..args, min: 0, video: 0, oculta: false, ruta: auto) = {
+  let pos = args.pos()
+  let (numero, titulo) = if pos.len() == 1 { (auto, pos.at(0)) } else { (pos.at(0), pos.at(1)) }
+  if numero == none { return _cuerpo-sec(none, titulo, min, video, oculta, ruta) }
+  let numerar = if numero == auto { _texto-sec } else { _ => numero }
+  figure(kind: "catedra-sec", supplement: [sección], outlined: false, numbering: numerar,
+    context _cuerpo-sec(numerar(counter(figure.where(kind: "catedra-sec")).get().first()), titulo, min, video, oculta, ruta))
+}
 
 // Hoja de ruta generada a partir de las secciones (con enlaces a cada una).
-#let hoja-de-ruta(titulo: [Hoja de ruta de la unidad]) = context {
+//   salto: el contenido de la unidad empieza en página nueva
+#let hoja-de-ruta(titulo: [Hoja de ruta de la unidad], salto: true) = context {
   let p = tema()
   let ss = query(<catedra-sec>)
   let tot = ss.map(m => m.value.min).sum(default: 0)
   let vid = ss.map(m => m.value.video).sum(default: 0)
-  block(stroke: 0.8pt + p.primario, radius: 3pt, inset: 10pt, width: 100%, above: 12pt)[
+  // above cuenta desde el recuadro: suma la altura de la pestaña que sobresale (17pt)
+  block(stroke: 0.8pt + p.primario, radius: 3pt, inset: 10pt, width: 100%, above: 17pt + 6pt)[
     #place(top + left, dx: -2pt, dy: -17pt, box(fill: p.primario, inset: (x: 6pt, y: 3pt), text(fill: white, weight: "bold", size: 9pt, titulo)))
     #set text(size: 9.3pt)
     #table(columns: (1cm, 1fr, 1.6cm, 1.2cm), stroke: none, inset: (x: 3pt, y: 2.6pt), align: (left, left, right, right),
@@ -297,14 +317,17 @@
       ..ss.map(m => {
         let v = m.value
         let l = m.location()
-        (text(fill: p.acento, weight: "bold", if v.num == none [·] else { v.num }),
+        (text(fill: p.acento, weight: "bold", if v.num == none [] else { v.num }),
           link(l)[#text(fill: p.tinta, v.titulo) #box(width: 1fr, repeat[. ])],
           [#v.min min],
           link(l, text(fill: p.secundario)[pág. #counter(page).at(l).first()]))
       }).flatten(),
+      table.cell(colspan: 4, inset: 0pt, v(4pt)),
       table.hline(stroke: 0.6pt + p.secundario),
-      [], text(weight: "bold")[Tiempo total estimado#if vid > 0 [ (incluye #vid min de video)]], text(weight: "bold")[#tot min], [])
+      ..([], text(weight: "bold")[Tiempo total estimado#if vid > 0 [ (incluye #vid min de video)]], text(weight: "bold")[#tot min], [])
+        .map(c => table.cell(inset: (x: 3pt, top: 7pt, bottom: 3pt), c)))
   ]
+  if salto { pagebreak(weak: true) }
 }
 
 // ---------------------------------------------------------------------------

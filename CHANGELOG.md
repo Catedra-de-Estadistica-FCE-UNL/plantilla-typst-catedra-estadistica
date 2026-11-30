@@ -7,6 +7,20 @@ Al cambiar la versión hay que actualizar el import de los documentos (`@local/p
 
 - Fuente: `Source Sans Pro` (la que trae typst.app) en lugar de `Source Sans 3`. Se republica como 0.1.0.
 - `tp` y `examen`: `--input resolucion=true|false` al compilar fuerza la versión con o sin soluciones.
+- Hoja de ruta: las secciones sin número (p. ej. el video introductorio) ya no muestran un `·`; más aire antes del tiempo total.
+- `pregunta` y `argumentar`: la etiqueta queda centrada sobre el borde superior (la línea la atraviesa por la mitad, con hueco).
+- Pestañas (`defi`, `concepto`, `caja`, `ejemplo`, `proposicion`): alineadas con el borde exterior del filete izquierdo.
+- `formula`: nuevo parámetro `caso:` (p. ej. `caso: [datos sin agrupar]`), que se muestra en una segunda línea debajo del nombre.
+- `sec`: el tiempo estimado queda pegado a la barra de la sección y con más espacio antes del contenido.
+- Hoja de ruta: el espacio superior cuenta la pestaña que sobresale (ya no queda pegada al bloque anterior).
+- Nuevos `reforzar` y `libro`: guía de lectura con uno o más libros, por capítulos (capítulo, qué leer, secciones del cuaderno) y enlace opcional.
+- `sec` se numera sola (`sec([Título], min: 5)` → 1.1, 1.2...); `sec("1.1", ...)` sigue funcionando.
+- Secciones y fórmulas se etiquetan y se citan: `#sec(...)<s-x>`, `#formula(...)<f-x>`, `@s-x` → «sección 1.9», `@f-x` → «(1-2)».
+- `hoja-de-ruta` hace el salto de página (`salto: false` para evitarlo).
+- Nuevos `paso`, `calculo` y `lote` para procedimientos resueltos y lotes de datos.
+- `defi(..., ejemplos: [...])` y `tener(..., ejemplo: [...])`: ejemplos breves al pie.
+- `barras(..., temporal: true)`: gradación del primario para series que son períodos sucesivos.
+- `caja-bigotes` agrega solo las referencias de valores alejados y muy alejados (`referencias:`).
 
 ## 0.1.0 — 2026-11-30
 

@@ -75,10 +75,15 @@
 // ---------------------------------------------------------------------------
 #let barras(categorias, ..valores, leyenda: none, xlab: none, ylab: none,
   min: 0, max: auto, paso: auto, ancho: 12cm, alto: 4.5cm,
-  etiquetas: true, dec: none, sufijo: "", colores: auto, ancho-barra: auto) = context {
+  etiquetas: true, dec: none, sufijo: "", colores: auto, ancho-barra: auto, temporal: false) = context {
   let p = tema()
   let S = valores.pos()
-  let cs = if colores == auto { series(p) } else { colores }
+  // temporal: las series son períodos sucesivos → gradación del primario, del más claro (el más antiguo) al más oscuro
+  let gradacion(n) = range(n).map(i => if n == 1 { p.primario } else {
+    let t = i / (n - 1) * 100%
+    color.mix((p.primario-medio, 100% - t), (p.primario, t))
+  })
+  let cs = if colores != auto { colores } else if temporal { gradacion(S.len()) } else { series(p) }
   let y = escala(min, calc.max(..S.flatten().filter(v => v != none)) * (if etiquetas { 1.1 } else { 1 }), paso: paso, min: min, max: max)
   let (a, b, _) = y
   let Y(v) = alto - (v - a) / (b - a) * alto
@@ -257,8 +262,9 @@
 // ---------------------------------------------------------------------------
 // Diagrama de caja: caja-bigotes(2, 5, 7, 11, 15, atipicos: (24,), extremos: (38,))
 // ---------------------------------------------------------------------------
+//   referencias: auto = muestra «○ valor alejado · ● valor muy alejado» si hay atípicos; true / false para forzar
 #let caja-bigotes(minimo, q1, mediana, q3, maximo, atipicos: (), extremos: (),
-  desde: auto, hasta: auto, paso: auto, xlab: none, ancho: 12cm, color-mediana: auto) = context {
+  desde: auto, hasta: auto, paso: auto, xlab: none, ancho: 12cm, color-mediana: auto, referencias: auto) = context {
   let p = tema()
   let todos = (minimo, maximo) + atipicos + extremos
   let (xa, xb, st) = escala(calc.min(..todos), calc.max(..todos), paso: paso, min: desde, max: hasta)
@@ -266,20 +272,28 @@
   let yc = 0.9cm
   let hb = 0.5cm
   let tr = 1.2pt + p.primario
-  box(width: ancho + 0.6cm, height: 2.6cm, inset: (left: 0.3cm, top: 0.1cm))[
+  let alejado = circle(radius: 4pt, fill: white, stroke: 1.4pt + p.acento)
+  let muy-alejado = circle(radius: 4pt, fill: p.acento)
+  let refs = if referencias == auto { atipicos.len() + extremos.len() > 0 } else { referencias }
+  box(width: ancho + 0.6cm, height: if refs { 3.15cm } else { 2.6cm }, inset: (left: 0.3cm, top: 0.1cm))[
     #place(top + left, dx: X(q1), dy: yc - hb / 2, rect(width: X(q3) - X(q1), height: hb, stroke: 1.4pt + p.primario))
     #place(top + left, line(start: (X(mediana), yc - hb / 2), end: (X(mediana), yc + hb / 2), stroke: 2pt + (if color-mediana == auto { p.primario } else { color-mediana })))
     #place(top + left, line(start: (X(minimo), yc), end: (X(q1), yc), stroke: tr))
     #place(top + left, line(start: (X(q3), yc), end: (X(maximo), yc), stroke: tr))
     #for v in (minimo, maximo) { place(top + left, line(start: (X(v), yc - 0.15cm), end: (X(v), yc + 0.15cm), stroke: tr)) }
-    #for v in atipicos { place(top + left, dx: X(v) - 4pt, dy: yc - 4pt, circle(radius: 4pt, fill: white, stroke: 1.4pt + p.acento)) }
-    #for v in extremos { place(top + left, dx: X(v) - 4pt, dy: yc - 4pt, circle(radius: 4pt, fill: p.acento)) }
+    #for v in atipicos { place(top + left, dx: X(v) - 4pt, dy: yc - 4pt, alejado) }
+    #for v in extremos { place(top + left, dx: X(v) - 4pt, dy: yc - 4pt, muy-alejado) }
     #place(top + left, dy: 1.6cm, line(length: ancho, stroke: 0.6pt + p.secundario))
     #for v in _ticks(xa, xb, st) {
       place(top + left, line(start: (X(v), 1.6cm), end: (X(v), 1.7cm), stroke: 0.6pt + p.secundario))
       place(top + left, dx: X(v) - 0.5cm, dy: 1.75cm, box(width: 1cm, align(center, text(size: 7.5pt, _n(v)))))
     }
     #if xlab != none { place(top + left, dy: 2.15cm, box(width: ancho, align(center, text(size: 8.5pt, fill: p.secundario, xlab)))) }
+    #if refs {
+      let item(s, t) = box[#box(baseline: 1.5pt, s) #h(3pt) #t]
+      place(top + left, dy: 2.65cm, box(width: ancho, align(center, text(size: 8pt, fill: p.secundario,
+        [#item(alejado)[valor alejado] #h(14pt) #item(muy-alejado)[valor muy alejado]]))))
+    }
   ]
 }
 

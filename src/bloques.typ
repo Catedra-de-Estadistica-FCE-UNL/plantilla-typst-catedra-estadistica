@@ -18,9 +18,10 @@
 // Cajas
 // ---------------------------------------------------------------------------
 
-// Pestaña sólida pegada al bloque siguiente.
-#let pestana(c, t) = block(sticky: true, below: 0pt, above: 0pt,
-  box(fill: c, inset: (x: 6pt, y: 3pt), text(fill: white, weight: "bold", size: 8pt, t)))
+// Pestaña sólida pegada al bloque siguiente. Se corre medio filete a la izquierda para
+// alinearse con el borde exterior del filete izquierdo (que se dibuja centrado en el borde).
+#let pestana(c, t, filete: 3pt) = block(sticky: true, below: 0pt, above: 0pt,
+  move(dx: -filete / 2, box(fill: c, inset: (x: 6pt, y: 3pt), text(fill: white, weight: "bold", size: 8pt, t))))
 
 // Caja con pestaña superior y filete izquierdo. Base de defi, concepto y ejemplo.
 #let caja(titulo, cuerpo, color: "primario", partir: false) = context {
@@ -31,34 +32,49 @@
   ]
 }
 
-#let defi(titulo, cuerpo) = caja([DEFINICIÓN · #titulo], cuerpo)
+// Ejemplos o ejemplo breve al pie de una caja (defi, tener).
+#let _pie-ejemplos(rotulo, t) = if t != none { block(above: 0.65em, below: 0pt)[#emph(rotulo) #t] }
+
+//   ejemplos: casos breves al pie: defi("Escala nominal", ejemplos: [estado civil; rubro])[...]
+#let defi(titulo, cuerpo, ejemplos: none) = caja([DEFINICIÓN · #titulo], [#cuerpo#_pie-ejemplos([Ejemplos:], ejemplos)])
 #let concepto(titulo, cuerpo) = caja(upper(titulo), cuerpo)
+#let contador-paso = counter("catedra-paso")
 #let ejemplo(titulo, cuerpo) = context block(above: 10pt, below: 10pt, width: 100%)[
+  #contador-paso.update(0)
   #pestana(tema().acento)[EJEMPLO · #titulo]
   #block(fill: tema().acento-suave, stroke: (left: 3pt + tema().acento), inset: 10pt, width: 100%, above: 0pt, breakable: true, cuerpo)
 ]
 
 // Nota con título en negrita dentro de la caja ("Para tener en cuenta").
 //   titulo: none = sin título; en-linea: true = el título va en la misma línea que el texto.
-#let tener(cuerpo, titulo: [PARA TENER EN CUENTA], color: "neutro", partir: false, en-linea: false, borde: 4pt) = context {
+//   ejemplo: ejemplo breve al pie, con el rótulo «Ejemplo.»
+#let tener(cuerpo, titulo: [PARA TENER EN CUENTA], color: "neutro", partir: false, en-linea: false, borde: 4pt, ejemplo: none) = context {
   let (c, s) = rol(tema(), color)
   block(breakable: partir, fill: s, stroke: (left: borde + c), inset: 10pt, width: 100%, above: 10pt, below: 10pt)[
     #if titulo != none {
       if en-linea [*#titulo* ] else [#text(weight: "bold", fill: c, size: 9.5pt, titulo) \ ]
     }
     #cuerpo
+    #_pie-ejemplos([Ejemplo.], ejemplo)
   ]
+}
+
+// Etiqueta sobre el borde superior de una caja, centrada verticalmente en la línea
+// (el borde se interrumpe a los lados de la palabra).
+#let _etiqueta-borde(t) = context {
+  let e = box(fill: white, inset: (x: 4pt), t)
+  place(top + left, dx: 40pt, dy: -measure(e).height / 2, e)
 }
 
 // Pregunta disparadora con etiqueta (p. ej. "En la gestión").
 #let pregunta(etiqueta, cuerpo) = context {
   let p = tema()
-  block(breakable: false, above: 8pt, below: 10pt, width: 100%)[
+  block(breakable: false, above: 11pt, below: 10pt, width: 100%)[
     #box(stroke: 1pt + p.acento, radius: 3pt, inset: (x: 10pt, top: 12pt, bottom: 9pt), width: 100%)[
       #grid(columns: (0.9cm, 1fr), column-gutter: 6pt, align: horizon,
         circle(radius: 0.38cm, fill: p.acento, align(center + horizon, text(fill: white, weight: "bold", size: 13pt)[?])),
         text(style: "italic", fill: p.primario, size: 11pt, cuerpo))]
-    #place(top + left, dx: 40pt, dy: -5pt, box(fill: white, inset: (x: 4pt), text(size: 7.5pt, weight: "bold", fill: p.acento, upper(etiqueta))))
+    #_etiqueta-borde(text(size: 7.5pt, weight: "bold", fill: p.acento, upper(etiqueta)))
   ]
 }
 
@@ -70,24 +86,50 @@
       #grid(columns: (0.9cm, 1fr), column-gutter: 6pt, align: (center + top, left + top),
         circle(radius: 0.36cm, fill: p.primario, align(center + horizon, text(fill: white, weight: "bold", size: 11pt)[∴])),
         cuerpo)]
-    #place(top + left, dx: 40pt, dy: -5pt, box(fill: white, inset: (x: 4pt), text(size: 7.5pt, weight: "bold", fill: p.primario)[PARA ARGUMENTAR · #upper(formato)]))
+    #_etiqueta-borde(text(size: 7.5pt, weight: "bold", fill: p.primario)[PARA ARGUMENTAR · #upper(formato)])
   ]
 }
 
 // Fórmula destacada y numerada automáticamente: formula("Media aritmética", $...$)
-#let contador-formula = counter("catedra-formula")
-#let formula(nombre, ec, numero: auto) = context {
-  let p = tema()
-  contador-formula.step()
-  let pre = cfg.get().at("prefijo-formulas", default: "")
-  let n = if numero == auto { context [#pre#contador-formula.display()] } else { numero }
-  block(breakable: false, above: 7pt, below: 7pt, width: 100%,
-    box(fill: p.primario-suave, stroke: 0.8pt + p.primario-medio, radius: 6pt, inset: (x: 12pt, y: 9pt), width: 100%,
-      grid(columns: (4.3cm, 1fr, 1.2cm), align: (left + horizon, center + horizon, right + horizon),
-        { set par(justify: false); text(size: 8.5pt, weight: "bold", fill: p.primario, upper(nombre)) },
-        math.equation(block: false, math.display(ec.body)),
-        text(weight: "bold", fill: p.primario)[(#n)])))
-}
+//   caso: aclaración de cuándo se usa, en una segunda línea: formula([Varianza], caso: [datos sin agrupar], $...$)
+//   Se puede etiquetar y citar: #formula(...)<f-media> ... «con la fórmula @f-media» → «con la fórmula (1-4)».
+#let _numero-formula(n) = context [(#cfg.get().at("prefijo-formulas", default: "")#n)]
+#let formula(nombre, ec, caso: none, numero: auto) = figure(kind: "catedra-formula", supplement: none, outlined: false,
+  numbering: if numero == auto { _numero-formula } else { _ => [(#numero)] },
+  context {
+    let p = tema()
+    let n = if numero == auto { _numero-formula(counter(figure.where(kind: "catedra-formula")).get().first()) } else [(#numero)]
+    block(breakable: false, above: 7pt, below: 7pt, width: 100%,
+      box(fill: p.primario-suave, stroke: 0.8pt + p.primario-medio, radius: 6pt, inset: (x: 12pt, y: 9pt), width: 100%,
+        grid(columns: (4.3cm, 1fr, 1.2cm), align: (left + horizon, center + horizon, right + horizon),
+          {
+            set par(justify: false, leading: 0.5em)
+            set text(fill: p.primario)
+            text(size: 8.5pt, weight: "bold", upper(nombre))
+            if caso != none [\ #text(size: 7.5pt, upper[(#caso)])]
+          },
+          math.equation(block: false, math.display(ec.body)),
+          text(weight: "bold", fill: p.primario, n))))
+  })
+
+// Paso de un procedimiento resuelto; se numeran solos dentro de cada ejemplo.
+//   paso([Deflactar])[Se expresan los montos...]  →  «Paso 1. Deflactar. Se expresan...»
+#let paso(titulo, cuerpo) = block(above: 0.9em, below: 0.9em, width: 100%)[
+  #contador-paso.step()
+  #strong[Paso #context contador-paso.display(). #titulo.] #cuerpo
+]
+
+// Cálculo de una medida con su interpretación debajo.
+//   calculo([Primer cuartil], [$Q_1 = x_((6)) = 5$ minutos.], interpretacion: [el 25 % ...])
+#let calculo(titulo, cuerpo, interpretacion: none) = block(above: 0.9em, below: 0.9em, width: 100%)[
+  #strong[#titulo.] #cuerpo
+  #if interpretacion != none { block(above: 0.4em, below: 0pt)[#emph[Interpretación:] #interpretacion] }
+]
+
+// Lote de datos en una línea centrada, con los números en formato castellano.
+//   lote(850, 900, 920, 1000, 4500)  →  850   900   920   1.000   4.500
+#let lote(..valores) = align(center, block(above: 0.8em, below: 0.8em,
+  valores.pos().map(v => box(num(v, desde: 4))).join(h(0.9em))))
 
 // Proposición con demostración paso a paso:
 //   prop("Título")[Enunciado][($paso_1$, [justificación]), ($paso_2$, [justificación])]
@@ -161,6 +203,48 @@
 // leer([Autor (año). Libro.], [Capítulo 3], "https://...")[Por qué leerlo]
 #let leer(referencia, capitulo, url, cuerpo) = _recurso("lectura", [PARA \ LEER \ MÁS], none,
   [#referencia \ #context text(fill: tema().lectura, weight: "bold", capitulo) \ #cuerpo], url, [Abrir la lectura →])
+
+// Libro para `reforzar`: referencia, enlace opcional y capítulos.
+// Cada capítulo es (número, qué leer, secciones del cuaderno); las secciones pueden ser none.
+//   libro([Lind, D. A. ... (2012). _Estadística aplicada..._ McGraw-Hill.], url: "https://...",
+//     ([1], [Qué es la estadística...], [1.2 a 1.4]),
+//     ([2], [Descripción de datos...], [1.5 y 1.6]))
+#let libro(referencia, url: none, ..capitulos) = (referencia: referencia, url: url, capitulos: capitulos.pos())
+
+// Guía de lectura para reforzar la unidad: reforzar(libro(...), libro(...))
+#let reforzar(..libros, titulo: [Si necesitan reforzar los contenidos de la unidad]) = context {
+  let p = tema()
+  let (c, s) = rol(p, "lectura")
+  let oscuro = c.darken(35%)
+  let chico(t) = text(size: 7.5pt, weight: "bold", fill: p.secundario, upper(t))
+  let ver-libro(l) = {
+    block(above: 0pt, below: 0pt, width: 100%, text(size: 9.5pt, l.referencia))
+    let caps = l.capitulos
+    if caps.len() > 0 {
+      let con-secciones = caps.any(cap => cap.at(2, default: none) != none)
+      block(above: 8pt, below: 0pt, table(columns: (auto, 1fr, auto), stroke: none, inset: (x: 0pt, y: 5pt), column-gutter: 12pt,
+        align: (left + top, left + top, right + top),
+        table.header(chico[Capítulo], chico[Qué leer], if con-secciones { chico[En el cuaderno] }),
+        table.hline(stroke: 0.6pt + c),
+        ..caps.enumerate().map(((i, cap)) => {
+          let fila = (text(weight: "bold", fill: oscuro, cap.at(0)), cap.at(1), { let sc = cap.at(2, default: none); if sc != none { text(fill: p.secundario, sc) } })
+          if i < caps.len() - 1 { fila + (table.hline(stroke: 0.4pt + c.lighten(55%)),) } else { fila }
+        }).flatten()))
+    }
+    if l.url != none {
+      block(above: 6pt, below: 0pt, width: 100%, align(right, link(l.url, text(fill: oscuro, weight: "bold", size: 9pt)[Abrir el libro →])))
+    }
+  }
+  block(breakable: false, above: 14pt, below: 10pt, width: 100%)[
+    #pestana(c)[PARA REFORZAR]
+    #block(fill: s, stroke: (left: 3pt + c), inset: (x: 12pt, top: 10pt, bottom: 11pt), width: 100%, above: 0pt)[
+      #set par(justify: false)
+      #set text(size: 9.5pt)
+      #block(below: 6pt, text(weight: "bold", size: 11pt, fill: oscuro, titulo))
+      #libros.pos().map(ver-libro).join(block(above: 12pt, below: 12pt, line(length: 100%, stroke: 0.6pt + c.lighten(30%))))
+    ]
+  ]
+}
 
 // ---------------------------------------------------------------------------
 // Tablas y figuras

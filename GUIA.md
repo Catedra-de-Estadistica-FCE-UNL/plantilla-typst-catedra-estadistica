@@ -80,15 +80,23 @@ Parámetros comunes a todas:
 
 Texto de introducción.
 #resultados([Distinguir relaciones...], [Interpretar diagramas...])   // RA1, RA2...; numeros: (1, 2, 3, 8, 9) si no son correlativos
-#hoja-de-ruta()
-#pagebreak()
+#hoja-de-ruta()                                                        // el contenido sigue en página nueva
 #sec(none, [Sobre los ejemplos y la notación], min: 5, oculta: true)   // tramo inicial sin barra
-#sec("2.1", [¿Relación determinística o estadística?], min: 10, video: 4)
+#sec([¿Relación determinística o estadística?], min: 10, video: 4)<s-relacion>   // 2.1
 ```
 
-- `sec(numero, titulo, min:, video:, oculta:, ruta:)`: barra de sección más la línea "⏱ Tiempo estimado…". Registra la sección en la hoja de ruta. `ruta:` permite otro título para la hoja.
-- `hoja-de-ruta()`: tabla automática con secciones, tiempos, páginas (con enlace) y total. **Nunca** se escriben los tiempos a mano.
+- `sec(titulo, min:, video:, oculta:, ruta:)`: barra de sección más la línea "⏱ Tiempo estimado…". Se numera sola (unidad.n) y registra la sección en la hoja de ruta. `ruta:` permite otro título para la hoja. `sec(none, ...)` no lleva número; `sec("2.1", ...)` fuerza uno (forma anterior).
+- `hoja-de-ruta()`: tabla automática con secciones, tiempos, páginas (con enlace) y total. **Nunca** se escriben los tiempos a mano. Hace el salto de página (`salto: false` para evitarlo): no se agrega `#pagebreak()`.
 - Cierre de la unidad: `#ideas-clave([...], [...])`.
+
+**Citar secciones y fórmulas.** Nunca se escriben a mano números de sección ni de fórmula: se etiqueta el elemento y se lo cita.
+```typ
+#sec([Medidas de posición], min: 10)<s-posicion>
+#formula([Monto a precios constantes], $...$)<f-deflactar>
+... con la fórmula @f-deflactar ...      → «con la fórmula (1-2)»
+... (@s-posicion) ...                    → «(sección 1.9)»
+... secciones @s-tablas[] y @s-graficos[] → «secciones 1.5 y 1.6» (sin la palabra «sección»)
+```
 
 ### `tp` — Trabajo Práctico
 ```typ
@@ -181,12 +189,17 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 ## 4. Componentes de contenido
 
 **Cajas**
-- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`.
-- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true` y `en-linea: true` (título en negrita en la misma línea).
+- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`. `defi` admite `ejemplos: [...]` (casos breves al pie, con el rótulo «Ejemplos:»).
+- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true`, `en-linea: true` (título en negrita en la misma línea) y `ejemplo: [...]` (al pie, con el rótulo «Ejemplo.»).
 - `caja(titulo, cuerpo, color:, partir:)`: base de las anteriores.
 - `recuadro([Título])[...]`: fondo suave con filete de acento.
 - `pregunta("En la gestión")[¿...?]` y `argumentar("Contraejemplo")[...]`.
-- `formula("Media", $overline(X) = ...$)`: se numera sola; `numero:` fuerza otro número.
+- `formula("Media", $overline(X) = ...$)`: se numera sola; `numero:` fuerza otro número; `caso:` indica cuándo se usa (`formula([Varianza], caso: [datos sin agrupar], $...$)`) y va en una segunda línea. Se etiqueta y se cita: `#formula(...)<f-media>` … `@f-media`.
+
+**Procedimientos resueltos**
+- `paso([Deflactar])[...]`: «Paso 1. Deflactar.»; se numeran solos y vuelven a 1 en cada `ejemplo`.
+- `calculo([Primer cuartil], [$Q_1 = ...$], interpretacion: [...])`: una medida calculada con su interpretación debajo.
+- `lote(2, 3, 3, 4, 1000)`: lote de datos en una línea centrada, con los números en formato castellano (1.000).
 - `prop("Título")[Enunciado][($paso$, [justificación]), ...]`: proposición con demostración. Admite `cierre:`.
 - `lectura[...]`: rótulo según la asignatura.
 - `subsec[Título]`, `ttl[Título chico]`.
@@ -200,6 +213,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - `video([Título], "url", dur: [5 min])[Descripción]`.
 - `recurso([Título], "url", etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none)[Descripción]`.
 - `leer([Referencia], [Capítulo], "url")[Por qué leerlo]`.
+- `reforzar(libro([Referencia], url: "url", ([1], [Qué leer], [1.2 a 1.4]), ...), libro(...))`: guía de lectura para reforzar la unidad; cada capítulo es (número, qué leer, secciones del cuaderno), y las secciones y el `url` son opcionales.
 
 **Tablas**
 
@@ -249,7 +263,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 
 | función | datos y opciones |
 |---|---|
-| `barras(cats, serie1, serie2, leyenda: ([A], [B]), dec: 1, sufijo:, colores:, ancho-barra:)` | barras verticales con ejes, simples o agrupadas |
+| `barras(cats, serie1, serie2, leyenda: ([A], [B]), dec: 1, sufijo:, temporal:, ancho-barra:)` | barras verticales con ejes, simples o agrupadas; `temporal: true` cuando las series son períodos sucesivos (gradación del más claro al más oscuro) |
 | `barras-h((("Situación", 61), ("Otro", 12)), max:, sufijo:)` | barras horizontales sin ejes |
 | `barras-v((("1.er trim.", 38), ("2.º trim.", 52)), max:)` | columnas simples sin ejes |
 | `bastones(valores, frecuencias)` | variable discreta |
@@ -257,7 +271,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 | `lineas(etiquetas, serie1, (v: serie2, color: p.acento, grosor: 1.3pt, trazo: (paint: ..., dash: "dashed"), puntos: false), leyenda:, cada: 2, sombra: (i0, i1), grosor:, radio:, miles:, eje-y:)` | series de tiempo; `none` corta la línea |
 | `referencias(((t, color), ...), linea: true)` | leyenda suelta |
 | `dispersion(((x, y), ...), recta: (a, b), cero:, xmin:, xmax:, xpaso:, ymin:, ymax:, ypaso:, radio:)` | dispersión y residuos |
-| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:)` | diagrama de caja |
+| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:)` | diagrama de caja; si hay atípicos agrega solo las referencias (○ alejado · ● muy alejado) |
 | `torta((("Efectivo", 45), ("Débito", 30, color)), sufijo: " %")` | torta; el tercer elemento opcional es el color |
 | `lorenz(p-acum, q-acum)` | curva de Lorenz |
 | `bidireccional(cats, variaciones, xlab:)` | variaciones +/− |
