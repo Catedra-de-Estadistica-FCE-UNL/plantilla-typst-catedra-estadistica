@@ -2,7 +2,17 @@
 
 Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadística (FCE-UNL) con el paquete `plantilla-typst-catedra-estadistica`.
 
-**Regla central: el documento final no lleva formato directo.** Nada de `rgb(...)`, `text(fill: ...)`, `place(...)`, `set page`, `block(fill: ...)` ni `#let` de estilo. Todo sale de una plantilla y de componentes. Si falta un componente, se agrega al paquete (`src/`) y se documenta acá; no se resuelve dentro del documento.
+## Reglas para Claude (obligatorias)
+
+1. **Usar la semántica del paquete y limitarse a ella.** Cada pieza del documento se escribe con una plantilla o un componente de esta guía: actividades, incisos `+`, `solucion`, `defi`, `tabla`, gráficos, etc. Antes de escribir algo a mano, buscar acá el componente que corresponde. También vale combinar componentes existentes o usar sus parámetros.
+2. **Nada de formato directo en los documentos.** Nada de `rgb(...)`, `text(fill: ...)`, `place(...)`, `set page`, `block(fill: ...)` ni `#let` de estilo.
+3. **Si algo no se puede expresar con el paquete:**
+   - **No inventar formato propio** ni modificar el paquete.
+   - **Avisarle al usuario** qué hace falta y por qué no existe en el paquete.
+   - **Decirle que le informe a Jonatan Perren** (mantenedor del paquete) para que lo implemente en el paquete.
+   - **Mientras tanto, la alternativa más simple con lo que ya existe**, aclarada como provisoria.
+   - **Proponer cómo debería llamarse y funcionar el componente**, para facilitarle el trabajo a Jonatan.
+4. **Excepción:** si quien lo pide es Jonatan Perren y pide explícitamente cambiar el paquete, se implementa en `src/`, se documenta en esta guía y se anota en `CHANGELOG.md`.
 
 ```typ
 #import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
@@ -282,7 +292,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 - Números en tablas y gráficos como números, no como texto.
 - Datos ficticios: indicarlo en la fuente.
 - No repetir textos que ya ponen las plantillas: encabezado, pie, versión, consignas de examen, aviso de resoluciones.
-- Los dibujos únicos (por ejemplo, el tablero de Grano Litoral o la réplica de la portada del aula) se definen al comienzo del documento con `#let p = colores(...)`. Si se repiten en más de un documento, se pasan al paquete.
+- Los pocos dibujos propios que ya existen (el tablero de Grano Litoral, la réplica de la portada del aula) están al comienzo de su documento con `#let p = colores(...)`. Se pueden editar ahí, pero **no se crean dibujos nuevos de este tipo**: se aplica la regla 3 (avisar para que Jonatan Perren lo implemente en el paquete).
 
 ## 8. Estructura del paquete
 

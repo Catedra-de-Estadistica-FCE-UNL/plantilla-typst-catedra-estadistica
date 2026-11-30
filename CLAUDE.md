@@ -11,6 +11,9 @@ Paquete Typst `plantilla-typst-catedra-estadistica` de la Cátedra de Estadísti
 
 ## Al modificar el paquete
 
+El paquete lo mantiene Jonatan Perren. Solo se modifica cuando él lo pide explícitamente; si otra persona necesita algo
+que el paquete no tiene, se le indica que se lo informe a Jonatan (ver "Reglas para Claude" en `GUIA.md`).
+
 1. Mantener los colores por rol (nunca literales en componentes) y documentar en `GUIA.md` cada componente o parámetro nuevo.
 2. Compilar `ejemplos/*.typ` (`typst compile --root . ejemplos/tp.typ`) y, si el cambio afecta documentos,
    compilar los de `catedra-estadistica/typst/`.
