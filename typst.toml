@@ -4,4 +4,5 @@ version = "0.1.0"
 entrypoint = "lib.typ"
 authors = ["Cátedra de Estadística · FCE-UNL"]
 description = "Plantillas y componentes de la Cátedra de Estadística (FCE-UNL): cuadernos, trabajos prácticos, evaluaciones, consignas, documentos institucionales, banners, paletas y gráficos."
-exclude = ["ejemplos", "GUIA.md"]
+repository = "https://github.com/Catedra-de-Estadistica-FCE-UNL/typst-catedra"
+exclude = ["ejemplos", "GUIA.md", "CHANGELOG.md", "CLAUDE.md", "README.md"]
