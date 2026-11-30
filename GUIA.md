@@ -1,11 +1,11 @@
-# Paquete `catedra` — guía para escribir documentos
+# Paquete `plantilla-typst-catedra-estadistica` — guía para escribir documentos
 
-Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadística (FCE-UNL) con el paquete `catedra`.
+Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadística (FCE-UNL) con el paquete `plantilla-typst-catedra-estadistica`.
 
 **Regla central: el documento final no lleva formato directo.** Nada de `rgb(...)`, `text(fill: ...)`, `place(...)`, `set page`, `block(fill: ...)` ni `#let` de estilo. Todo sale de una plantilla y de componentes. Si falta un componente, se agrega al paquete (`src/`) y se documenta acá; no se resuelve dentro del documento.
 
 ```typ
-#import "@local/catedra:0.1.0": *
+#import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
 #show: tp.with(asignatura: "ea", numero: 2, unidad: 2, titulo: [Regresión y asociación])
 ```
 
@@ -255,7 +255,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 ## 6. Banner (archivo propio, 900 × 300 pt)
 
 ```typ
-#import "@local/catedra:0.1.0": *
+#import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
 #banner(asignatura: "ei", numero: 1, titulo: [Un informe técnico con datos económicos],
   detalle: [Actividad Aplicada para la Toma de Decisiones · Grupal · Unidades 1 y 2],
   datos: (([COEF. DE GINI], [0,621]), ([VARIACIÓN REAL], [▲ 8,8 %], true)),

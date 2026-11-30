@@ -1,11 +1,11 @@
 # Cambios
 
 Cada versión publicada en typst.app lleva un tag `vX.Y.Z` en este repo.
-Al cambiar la versión hay que actualizar el import de los documentos (`@local/catedra:X.Y.Z`).
+Al cambiar la versión hay que actualizar el import de los documentos (`@local/plantilla-typst-catedra-estadistica:X.Y.Z`).
 
 ## 0.1.0 — 2026-11-30
 
-Primera versión.
+Primera versión. El paquete se llama `plantilla-typst-catedra-estadistica` (antes `catedra`).
 
 - Plantillas: `cuaderno`, `tp`, `consigna`, `examen`, `documento` (sobria, institucional, banda, número) y `banner`.
 - Paletas por asignatura (EA azul-coral, EI verde-naranja, IE FCE, cátedra pizarra) con roles semánticos.

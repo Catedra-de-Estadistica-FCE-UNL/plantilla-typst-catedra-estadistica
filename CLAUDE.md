@@ -1,11 +1,11 @@
-# typst-catedra
+# plantilla-typst-catedra-estadistica
 
-Paquete Typst `catedra` de la Cátedra de Estadística (FCE-UNL). La raíz del repo es el paquete.
+Paquete Typst `plantilla-typst-catedra-estadistica` de la Cátedra de Estadística (FCE-UNL). La raíz del repo es el paquete.
 
 - Cómo usar el paquete para escribir documentos: `GUIA.md` (leerla antes de crear o editar documentos).
 - Los documentos de la cátedra están en el repo `Catedra-de-Estadistica-FCE-UNL/catedra-estadistica`
-  (local: `../catedra-estadistica/typst/`) e importan `@local/catedra:<versión>`.
-- En local, `%APPDATA%\typst\packages\local\catedra\<versión>` es un enlace a esta carpeta, así que los cambios
+  (local: `../catedra-estadistica/typst/`) e importan `@local/plantilla-typst-catedra-estadistica:<versión>`.
+- En local, `%APPDATA%\typst\packages\local\plantilla-typst-catedra-estadistica\<versión>` es un enlace a esta carpeta, así que los cambios
   se ven al compilar sin copiar nada.
 - En typst.app se publica como paquete privado desde el proyecto vinculado a este repo.
 
