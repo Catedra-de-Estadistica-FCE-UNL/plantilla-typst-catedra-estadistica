@@ -12,8 +12,8 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 - **Fuente requerida:** **Source Sans 3**.
 - **Ejemplos:** en `ejemplos/` hay documentos de prueba. Se compilan con `typst compile --root . ejemplos/tp.typ`.
 - **Documentos reales:** están en el repo `catedra-estadistica`, en `typst/<Materia>/`. Son la mejor referencia de uso. La estructura replica la del Drive:
-  - en la raíz: banners, consignas AATD, modalidad de cursado y programa;
-  - subcarpetas: `Actividades introductorias/`, `Cuadernos interactivos de estudio/` y `TP y resoluciones/`;
+  - en la raíz: `Banners/`, consignas AATD, `Modalidad de Cursado/` y el programa;
+  - subcarpetas: `Actividades introductorias/`, `Cuadernos Interactivos de Estudio/` y `TP y Resoluciones/` (mismos nombres que en typst.app);
   - cada documento es una carpeta con su `main.typ`.
 
 ---
