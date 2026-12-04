@@ -5,6 +5,7 @@ Al cambiar la versión hay que actualizar el import de los documentos (`@local/p
 
 ## Sin publicar
 
+- `documento(..., hoja: "ajustada")`: la hoja mantiene el ancho A4 y toma el alto del contenido (cronogramas de consulta y otros documentos de una sola hoja). Por defecto, `"a4"`.
 - Nuevo `pendiente([qué falta], propuesta: [...])`: marca partes provisorias; todas las plantillas muestran al principio del PDF un aviso para Jonatan Perren con los pendientes. La regla 3 de la guía pasa a ser «el documento se hace igual y se marca lo provisorio».
 - Nueva plantilla `presentacion` (diapositivas 16:9): portada, `=` diapositiva de sección, `==` diapositiva nueva, `indice()`.
 - Nueva paleta `pizarra-coral` (gris pizarra con acento coral), pensada para presentaciones de la cátedra.

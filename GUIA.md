@@ -174,6 +174,8 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 
 - `detalle:` es el texto del encabezado de página.
 - `numerar: auto` produce "1." y "1.1"; `none` deja los títulos sin número.
+- `hoja: "ajustada"`: ancho A4 y alto según el contenido, para documentos de una sola hoja que no la llenan
+  (cronogramas de consulta). Por defecto `"a4"`.
 - En programas, `detalle: [Estadística – Lic. en Economía – Año lectivo 2027]`.
 
 ---

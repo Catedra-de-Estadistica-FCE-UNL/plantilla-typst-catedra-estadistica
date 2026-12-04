@@ -192,11 +192,14 @@
 // Núcleo común
 // ---------------------------------------------------------------------------
 #let _documento(a, tipo, titulo-doc, pagina, fondo, titulos, inicio, numerar,
-  estilo: "banda", resolucion: false, resoluciones: "verde", comentarios: false, incisos: none, guiones: true, extra: (:), doc) = {
+  estilo: "banda", resolucion: false, resoluciones: "verde", comentarios: false, incisos: none, guiones: true, hoja: "a4", extra: (:), doc) = {
   let p = a.paleta
   set document(title: titulo-doc, author: "Cátedra de Estadística · FCE-UNL")
   show: if estilo == "banda" { _base.with(p) } else { _base.with(p, tam: 11pt, interlineado: 0.65em, parrafos: if estilo == "sobria" { 0.9em } else { 1em }) }
+  assert(hoja in ("a4", "ajustada"), message: "hoja: \"a4\" o \"ajustada\"")
+  // "ajustada": ancho A4 y alto según el contenido (documentos de una sola hoja, como los cronogramas)
   set page(paper: "a4", ..pagina, background: if fondo != none { context if here().page() == 1 { fondo } })
+  set page(height: auto) if hoja == "ajustada"
   set text(hyphenate: if guiones { auto } else { false })
   show: titulos.with(p)
   show: d => if incisos != none { reglas-incisos(incisos, p, d) } else { d }
@@ -225,6 +228,7 @@
   numerar: auto,      // numeración de títulos: auto = "1." / "1.1"; none = sin números
   version: auto,
   guiones: true,      // separación en sílabas al justificar
+  hoja: "a4",         // "ajustada": el alto de la hoja sigue al contenido (documentos de una sola hoja)
   doc,
 ) = {
   let a = resolver-asignatura(asignatura)
@@ -248,7 +252,7 @@
   let titulos = if estilo == "banda" { _titulos-banda } else if estilo == "sobria" { _titulos-sobrios } else { _titulos-institucionales }
   _documento(a, "documento", titulo-texto(titulo), pagina, fondo, titulos,
     inicio, if numerar == auto { if estilo == "institucional" { "1." } else { _num-titulo } } else { numerar },
-    estilo: estilo, guiones: guiones, doc)
+    estilo: estilo, guiones: guiones, hoja: hoja, doc)
 }
 
 // ---------------------------------------------------------------------------
