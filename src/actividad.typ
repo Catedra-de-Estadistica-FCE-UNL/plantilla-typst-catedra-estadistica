@@ -130,9 +130,10 @@
 }
 
 // Rótulo de inciso dentro de una resolución escrita en prosa: #inc[a] ...
+//   Ancho fijo: lo que sigue (texto o una insignia vf) queda alineado sin importar la letra (i, m, w...).
 #let inc(l) = context {
   let r = _res(cfg.get())
-  text(fill: if cfg.get().resoluciones == "mostaza" { r.color } else { r.color.darken(20%) }, weight: "bold")[#l)]
+  box(width: 1.5em, text(fill: if cfg.get().resoluciones == "mostaza" { r.color } else { r.color.darken(20%) }, weight: "bold")[#l)])
 }
 
 // Comentario interno del equipo docente (solo con comentarios: true).
@@ -147,8 +148,9 @@
 #let falso = context text(fill: tema().acento, weight: "bold")[El enunciado es falso.]
 
 // Insignia V / F.
-#let vf(x) = context box(fill: if x == "V" { rgb("#2e7d4f") } else { tema().acento }, radius: 2pt, inset: (x: 4pt, y: 1.5pt),
-  text(fill: white, weight: "bold", size: 8.5pt, x))
+//   Ancho fijo: V y F ocupan lo mismo, así el texto que sigue queda alineado.
+#let vf(x) = context box(fill: if x == "V" { tema().ok } else { tema().acento }, radius: 2pt, width: 1.15em, inset: (y: 1.5pt),
+  align(center, text(fill: white, weight: "bold", size: 8.5pt, x)))
 
 // Enunciado para decidir si es verdadero o falso: vof[...] (letra automática) o vof("c")[...]
 #let _vof = counter("catedra-vof")

@@ -13,6 +13,7 @@ Auditoría de los documentos: lo que se hacía con formato directo pasa al paque
 - `figura(..., epigrafe: [...])`; `lote(..., dec:, rotulo:)`; `recurso(titulo, none, ...)` sin enlace.
 - Los gráficos aceptan roles de color como texto (`"acento"`, `"primario-medio"`...) en `lineas`, `referencias`, `torta`, `histograma` y `caja-bigotes`.
 - `tabla` sin encabezado ya no dibuja el filete de cierre.
+- `inc` y `vf` con ancho fijo: las insignias V/F quedan alineadas en las resoluciones. `vf` toma el verde del rol `ok`.
 - `recurso`, `video` y `leer`: más aire y tres niveles (rótulo con la duración a la derecha; título y descripción; acción como botón suave). `video` dice «Ver el video».
 
 

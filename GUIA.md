@@ -203,7 +203,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 
 **Soluciones y anotaciones:**
 - `solucion[...]`: se muestra solo con `resolucion: true`. El título se arma solo: "RESOLUCIÓN POSIBLE · ACTIVIDAD n · INCISO b" en TP y "SOLUCIÓN …" en examen.
-- `inc[a]`: rótulo de inciso dentro de una resolución en prosa.
+- `inc[a]`: rótulo de inciso dentro de una resolución en prosa. Tiene ancho fijo: con una insignia de verdadero/falso se escribe pegado, `#inc[a]#vf("F") Texto…`, y así las V y las F quedan alineadas.
 - `comentario("Nombre")[...]`: nota interna; se muestra solo con `comentarios: true`.
 
 **Otros componentes:**
