@@ -160,10 +160,14 @@
   let (l, cuerpo) = if a.len() == 2 { (a.at(0), a.at(1)) } else { (none, a.at(0)) }
   _vof.step()
   let letra = if l != none { l } else { context numbering("a", _vof.get().first()) }
-  block(breakable: false, stroke: 0.8pt + p.acento.lighten(45%), radius: 2pt, fill: white, inset: (x: 8pt, y: 7pt), width: 100%, above: 6pt, below: 6pt,
-    grid(columns: (1.4cm, 1fr), align: left + horizon,
-      box(fill: p.acento, radius: 2pt, inset: (x: 4pt, y: 2pt), text(fill: white, weight: "bold", size: 8.5pt)[#letra) V o F]),
-      text(style: "italic", cuerpo)))
+  // Lista con filetes finos: letra en color, afirmación en cursiva y casillas V · F a la derecha para marcar.
+  let casilla(t) = box(stroke: 0.7pt + p.secundario, radius: 2pt, width: 1.25em, height: 1.25em,
+    align(center + horizon, text(size: 8pt, weight: "bold", fill: p.secundario, t)))
+  block(breakable: false, stroke: (top: 0.5pt + p.linea), inset: (x: 3pt, y: 7pt), width: 100%, above: 0pt, below: 0pt,
+    grid(columns: (1.6em, 1fr, auto), column-gutter: 6pt, align: (left + top, left + top, right + top),
+      text(fill: p.acento, weight: "bold")[#letra)],
+      text(style: "italic", cuerpo),
+      [#casilla[V] #casilla[F]]))
 }
 
 // Situación o contexto de una actividad. `para`: "¿para qué?" de la actividad.

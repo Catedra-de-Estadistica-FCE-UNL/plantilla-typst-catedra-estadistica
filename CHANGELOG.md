@@ -15,6 +15,7 @@ Auditoría de los documentos: lo que se hacía con formato directo pasa al paque
 - `tabla` sin encabezado ya no dibuja el filete de cierre.
 - `inc` y `vf` con ancho fijo: las insignias V/F quedan alineadas en las resoluciones. `vf` toma el verde del rol `ok`.
 - `recurso`, `video` y `leer`: más aire y tres niveles (rótulo con la duración a la derecha; título y descripción; acción como botón suave). `video` dice «Ver el video».
+- `vof`: lista con filetes finos (letra en color, afirmación en cursiva y casillas V · F a la derecha para marcar), en lugar de una caja por afirmación.
 
 
 **Rediseño visual**: se quitan los recursos gráficos que hacían ver los documentos como hechos con IA. La forma de usar
