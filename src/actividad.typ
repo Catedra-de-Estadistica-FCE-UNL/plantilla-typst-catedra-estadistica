@@ -164,7 +164,7 @@
   let casilla(t) = box(stroke: 0.7pt + p.secundario, radius: 2pt, width: 1.25em, height: 1.25em,
     align(center + horizon, text(size: 8pt, weight: "bold", fill: p.secundario, t)))
   block(breakable: false, stroke: (top: 0.5pt + p.linea), inset: (x: 3pt, y: 7pt), width: 100%, above: 0pt, below: 0pt,
-    grid(columns: (1.6em, 1fr, auto), column-gutter: 6pt, align: (left + top, left + top, right + top),
+    grid(columns: (0.95em, 1fr, auto), column-gutter: 8pt, align: (left + top, left + top, right + top),
       text(fill: p.acento, weight: "bold")[#letra)],
       text(style: "italic", cuerpo),
       [#casilla[V] #casilla[F]]))
