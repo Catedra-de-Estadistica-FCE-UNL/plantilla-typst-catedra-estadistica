@@ -59,3 +59,9 @@
   #pad(left: 0.4cm, tabla-ia())
   #if declaracion == auto [Si se usa IA, la entrega incluye una breve *declaración de uso*: qué herramienta, para qué se usó y qué se verificó en forma personal.] else { declaracion }
 ]
+
+// Leyenda breve de los cinco niveles en una línea (consignas de AATD).
+#let escala-ia() = [#semaforo("rojo") sin IA · #semaforo("ambar-claro") · #semaforo("ambar") · #semaforo("verde-claro") · #semaforo("verde") IA como copiloto.]
+
+// Título de etapa (nivel 2) con el semáforo de IA a la derecha: etapa([Entender los datos], ia: "ambar")
+#let etapa(titulo, ia: none) = heading(level: 2, if ia == none { titulo } else [#titulo #h(1fr) #semaforo(ia)])

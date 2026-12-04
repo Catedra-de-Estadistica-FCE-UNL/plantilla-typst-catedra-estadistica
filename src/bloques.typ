@@ -123,8 +123,9 @@
 
 // Lote de datos en una línea centrada, con los números en formato castellano.
 //   lote(850, 900, 920, 1000, 4500)  →  850   900   920   1.000   4.500
-#let lote(..valores) = align(center, block(above: 0.8em, below: 0.8em,
-  valores.pos().map(v => box(num(v, desde: 4))).join(h(0.9em))))
+//   dec: decimales fijos (lote(2.1, 2.0, dec: 1) → 2,1   2,0) · rotulo: nombre del lote delante (rotulo: [Bono])
+#let lote(..valores, dec: none, rotulo: none) = align(center, block(above: 0.8em, below: 0.8em,
+  [#if rotulo != none [*#rotulo:* #h(0.5em)]#valores.pos().map(v => box(num(v, dec: dec, desde: 4))).join(h(0.9em))]))
 
 // Proposición con demostración paso a paso:
 //   prop("Título")[Enunciado][($paso_1$, [justificación]), ($paso_2$, [justificación])]
@@ -186,11 +187,12 @@
     #_con-rotulo(c, rotulo)
     #if titulo != none { block(above: 0pt, below: 4pt, text(fill: c.darken(15%), weight: "bold", size: 11.5pt, titulo)) }
     #block(above: 0pt, below: 6pt, text(size: 10pt, cuerpo))
-    #link(url, text(fill: c.darken(15%), weight: "bold", size: 9.5pt, underline(offset: 2pt, stroke: 0.5pt, accion)))
+    #if url == none { text(fill: c.darken(15%), weight: "bold", size: 9.5pt)[Disponible en el aula virtual] } else { link(url, text(fill: c.darken(15%), weight: "bold", size: 9.5pt, underline(offset: 2pt, stroke: 0.5pt, accion))) }
   ]
 }
 
 // recurso([Título], "https://...", etiqueta: ([AULA VIRTUAL], [MATERIAL DE LA UNIDAD]))[Descripción]
+//   url: none = sin enlace (muestra «Disponible en el aula virtual»)
 #let recurso(titulo, url, cuerpo, etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none) = _recurso("recurso",
   [#etiqueta.at(0) · #etiqueta.at(1)#if dur != none [ · #dur]],
   titulo, cuerpo, url, [Ir al recurso])
@@ -290,7 +292,7 @@
     ..filas.enumerate().map(((i, r)) => r.enumerate().map(((j, x)) =>
       if destacar-primera and j == 0 { text(size: tam, fill: p.primario, weight: "bold", celda(x)) }
       else { text(size: tam, weight: if total and i == filas.len() - 1 { "bold" } else { "regular" }, celda(x)) })).flatten(),
-    ..if not fil { (table.hline(stroke: 0.8pt + p.primario),) },
+    ..if not fil and encabezado != none { (table.hline(stroke: 0.8pt + p.primario),) },
   )
   block(breakable: partir, above: 8pt, below: 8pt, width: 100%)[
     #if titulo != none { _titulo-tabla(titulo); v(-2pt) }
@@ -300,9 +302,11 @@
 }
 
 // Figura con título centrado arriba y fuente abajo (cuadernos).
-#let figura(titulo, cuerpo, fuente: none, obs: none) = block(breakable: false, above: 8pt, below: 8pt, width: 100%)[
+//   epigrafe: texto breve centrado debajo (p. ej. «Portada de la Unidad I en el aula virtual»)
+#let figura(titulo, cuerpo, fuente: none, obs: none, epigrafe: none) = block(breakable: false, above: 8pt, below: 8pt, width: 100%)[
   #if titulo != none { _titulo-tabla(titulo); v(4pt) }
   #align(center, cuerpo)
+  #if epigrafe != none { block(above: 5pt, below: 0pt, width: 100%, align(center, context text(size: 8.5pt, fill: tema().secundario, epigrafe))) }
   #_pie(fuente, obs)
 ]
 
@@ -356,14 +360,38 @@
 }
 
 // Tarjeta con encabezado de color (momentos de la clase, etapas, etc.).
-#let momento(etiqueta, titulo, cuerpo, color: "primario") = context {
+//   alto: 100% llena el contenedor; auto se ajusta al contenido. Para varias en fila, usar `momentos`.
+#let momento(etiqueta, titulo, cuerpo, color: "primario", alto: 100%) = context {
   let (c, s) = rol(tema(), color)
-  box(stroke: 0.8pt + c, radius: 3pt, width: 100%, height: 100%, clip: true)[
+  box(stroke: 0.8pt + c, radius: 3pt, width: 100%, height: alto, clip: true)[
     #block(fill: c, width: 100%, inset: (x: 8pt, y: 6pt), below: 0pt)[
       #text(fill: white, weight: "bold", size: 7.5pt, etiqueta) \
       #text(fill: white, weight: "bold", size: 12pt, titulo)]
-    #block(fill: s, width: 100%, height: 1fr, inset: 9pt, above: 0pt, { set par(justify: false); set text(size: 9.8pt); cuerpo })
+    #block(fill: s, width: 100%, height: if alto == auto { auto } else { 1fr }, inset: 9pt, above: 0pt, { set par(justify: false); set text(size: 9.8pt); cuerpo })
   ]
+}
+
+// Varias tarjetas `momento` en fila, todas del alto de la más alta:
+//   momentos(([1 · ANTES], [de cada clase], [...], "primario"), ([2 · DURANTE], [la clase], [...], "acento"))
+#let momentos(..ms, espacio: 8pt) = layout(disp => {
+  let ms = ms.pos()
+  let n = ms.len()
+  let w = (disp.width - espacio * (n - 1)) / n
+  let tarjeta(m, alto) = momento(m.at(0), m.at(1), m.at(2), color: m.at(3, default: "primario"), alto: alto)
+  let h = calc.max(..ms.map(m => measure(block(width: w, tarjeta(m, auto))).height))
+  block(breakable: false, above: 10pt, below: 10pt,
+    grid(columns: (1fr,) * n, column-gutter: espacio, ..ms.map(m => block(height: h, tarjeta(m, 100%)))))
+})
+
+// Divisor de partes dentro de una unidad: parte[Series anuales]  →  barra «PARTE A · SERIES ANUALES»
+//   letra: auto numera A, B, C...; none la omite.
+#let _parte = counter("catedra-parte")
+#let parte(titulo, letra: auto) = context {
+  let p = tema()
+  _parte.step()
+  let l = if letra == auto { numbering("A", _parte.get().first() + 1) } else { letra }
+  block(fill: p.primario, inset: (x: 12pt, y: 7pt), width: 100%, above: 14pt, below: 10pt, sticky: true, breakable: false,
+    text(fill: white, weight: "bold", size: 12pt, upper[#if l != none [Parte #l · ]#titulo]))
 }
 
 // Indicador para tableros: kpi([Ventas], [\$ 12,3 M], detalle: [+4 % interanual])

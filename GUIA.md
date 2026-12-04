@@ -66,7 +66,8 @@ Otras paletas registradas: `fce` y `pizarra-coral` (gris pizarra con acento cora
 
 **Acceso a los colores:**
 - Los componentes que aceptan `color:` reciben un rol: `"primario"`, `"acento"`, `"neutro"`, `"recurso"`, `"lectura"`, `"ok"`.
-- Solo para **dibujos propios** que no existen en el paquete (por ejemplo, el tablero de Grano Litoral): `#let p = colores("ea")` y luego `p.primario`. Dentro de `context` también sirve `tema()`.
+- En los gráficos (`lineas`, `referencias`, `torta`, `histograma`, `caja-bigotes`), los colores se piden por rol con un texto: `color: "acento"`, `relleno: "primario-medio"`, `("Efectivo", 45, "lectura")`. Nunca `rgb(...)` ni `p.primario` en un documento.
+- Solo para **dibujos propios** que no existen en el paquete (hoy, únicamente el tablero de Grano Litoral de los cuadernos U2 y U3 de EA): `#let p = colores("ea")` y luego `p.primario`.
 
 ---
 
@@ -121,7 +122,7 @@ Texto de introducción.
 ```typ
 #show: consigna.with(asignatura: "ea", numero: 1, titulo: [Un tablero estadístico para decidir el 2027],
   ficha: (([Modalidad], [Grupal, 5 integrantes]), ([Unidades], [1, 2 y 3])))
-== Etapa 1 · Entender los datos #h(1fr) #semaforo("ambar")
+#etapa([Etapa 1 · Entender los datos], ia: "ambar")
 ```
 
 Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la Toma de Decisiones]`.
@@ -210,6 +211,8 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - **Enunciados:** `vof("a")[enunciado]` (sin letra se numera solo) y `vf("V")`.
 - **Demostraciones:** `pasos(($...$, $...$), titulo: [...])` arma una tabla de pasos con la justificación en blanco; `just([...], [...])` produce la lista (1), (2).
 - **Encuadre:** `consignas[...]`, `semaforo-ia(declaracion: auto | none | [...])`, `luces(n)`, `semaforo(n)`, `tabla-ia()`.
+- `etapa([Etapa 1 · Entender los datos], ia: "ambar")`: título de nivel 2 con el semáforo a la derecha (consignas de AATD).
+- `escala-ia()`: los cinco niveles en una línea («Rojo sin IA · … · Verde IA como copiloto»).
 
 ---
 
@@ -226,20 +229,21 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 **Procedimientos resueltos**
 - `paso([Deflactar])[...]`: «Paso 1. Deflactar.»; se numeran solos y vuelven a 1 en cada `ejemplo`.
 - `calculo([Primer cuartil], [$Q_1 = ...$], interpretacion: [...])`: una medida calculada con su interpretación debajo.
-- `lote(2, 3, 3, 4, 1000)`: lote de datos en una línea centrada, con los números en formato castellano (1.000).
+- `lote(2, 3, 3, 4, 1000)`: lote de datos en una línea centrada, con los números en formato castellano (1.000). `dec: 1` fija los decimales (2,0 y no 2); `rotulo: [Bono]` antepone el nombre del lote.
 - `prop("Título")[Enunciado][($paso$, [justificación]), ...]`: proposición con demostración. Admite `cierre:`.
 - `lectura[...]`: rótulo según la asignatura.
 - `subsec[Título]`, `ttl[Título chico]`.
 - `etiqueta[Todo el equipo]`, `circulo(3, color: "recurso")`, `destacar[texto]`.
 - `enlace("url")[Texto]`: enlace destacado y centrado.
 - `ficha(([rótulo], [valor]), ...)`, `kpi([VENTAS], [\$ 12,3 M], detalle: [...])`.
-- `momento([1 · ANTES], [de cada clase], color: "acento")[...]`: para varios, un `grid` de columnas `1fr` dentro de un `block(height: ...)`.
+- `momento([1 · ANTES], [de cada clase], color: "acento")[...]`: una tarjeta. Para varias en fila, del mismo alto: `momentos(([1 · ANTES], [de cada clase], [...], "primario"), ([2 · DURANTE], [la clase], [...], "acento"))`.
+- `parte[Series anuales]`: barra divisoria «PARTE A · SERIES ANUALES» dentro de una unidad (letras automáticas; `letra:` fuerza otra).
 - `resultados(...)`, `ideas-clave(...)`.
 - `pendiente([Qué falta], propuesta: [...])`: marca una parte provisoria (regla 3). Deja «PROVISORIO n» en el lugar y la plantilla agrega al principio del PDF el aviso para Jonatan Perren.
 
 **Recursos del aula virtual**
 - `video([Título], "url", dur: [5 min])[Descripción]`.
-- `recurso([Título], "url", etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none)[Descripción]`.
+- `recurso([Título], "url", etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none)[Descripción]`. Con `none` en lugar de la url, muestra «Disponible en el aula virtual».
 - `leer([Referencia], [Capítulo], "url")[Por qué leerlo]`.
 - `reforzar(libro([Referencia], url: "url", ([1], [Qué leer], [1.2 a 1.4]), ...), libro(...))`: guía de lectura para reforzar la unidad; cada capítulo es (número, qué leer, secciones del cuaderno), y las secciones y el `url` son opcionales.
 
@@ -252,6 +256,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
   - `recorte: (x0, y0, x1, y1)` muestra solo esa parte; las marcas se siguen midiendo sobre la imagen completa.
   - `ancho:` o `alto:` (uno solo). Sin ninguno, ocupa el ancho disponible.
 - `ventana(url: "servicios.unl.edu.ar/aulavirtual/fce")[...]`: ventana de navegador mínima (tres puntos y barra de dirección) alrededor de una captura o de una réplica de pantalla. `url: none` deja solo los puntos; `ancho:` (por defecto, 100 %).
+- `portada-aula(unidad: [Unidad I], titulo: [Estadística descriptiva], recursos: ([Actividad Introductoria], ...))`: réplica de la portada de una unidad del aula virtual, en una ventana, con los colores de la asignatura.
 - `leyenda([...], [...], desde: 1)`: lista con los mismos círculos numerados que las marcas.
 - `columnas([...], [...], anchos: (3fr, 2fr), alinear: horizon)`: columnas lado a lado (captura y leyenda, dos capturas…).
 - `boton[↓]`: botón de la interfaz dentro del texto.
@@ -284,7 +289,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 ```
 
 **Figuras y referencias**
-- Cuadernos: `figura([Título], grafico, fuente: [...], obs: [...])`, con título centrado.
+- Cuadernos: `figura([Título], grafico, fuente: [...], obs: [...])`, con título centrado. `figura(none, ...)` sirve para centrar un gráfico sin título; `epigrafe: [...]` agrega un texto breve centrado debajo.
 - TP: `grafico([Título], grafico, [Fuente], obs: [...])`, enmarcado con título a la izquierda.
 - `fuente[...]` y `obs[...]` sueltos.
 
@@ -328,7 +333,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 - Números en tablas y gráficos como números, no como texto.
 - Datos ficticios: indicarlo en la fuente.
 - No repetir textos que ya ponen las plantillas: encabezado, pie, versión, consignas de examen, aviso de resoluciones.
-- Los pocos dibujos propios que ya existen (el tablero de Grano Litoral, la réplica de la portada del aula) están al comienzo de su documento con `#let p = colores(...)`. Se pueden editar ahí, pero **no se crean dibujos nuevos de este tipo**: se aplica la regla 3 (se resuelve de forma provisoria y se marca con `pendiente`).
+- El único dibujo propio que queda (el tablero de Grano Litoral, en los cuadernos U2 y U3 de EA) está al comienzo de su documento con `#let p = colores(...)`. Se pueden editar ahí, pero **no se crean dibujos nuevos de este tipo**: se aplica la regla 3 (se resuelve de forma provisoria y se marca con `pendiente`).
 
 ## 7. Estructura del paquete
 

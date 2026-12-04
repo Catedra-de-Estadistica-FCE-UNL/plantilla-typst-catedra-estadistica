@@ -257,3 +257,30 @@
   }
   grid(columns: range(ps.len()).map(i => if i == 0 { (1fr,) } else { (auto, 1fr) }).flatten(), align: horizon, ..celdas)
 }
+
+// Réplica de la portada de una unidad en el aula virtual (banner HTML del aula), dentro de una ventana.
+//   portada-aula(unidad: [Unidad I], titulo: [Estadística descriptiva],
+//     recursos: ([Actividad Introductoria], [Cuaderno Interactivo de Estudio], [Guion de clase],
+//                [Trabajo Práctico], [Resoluciones TP], [Autoevaluación]))
+//   Los recursos se numeran en orden y se reparten en dos columnas (1-3 a la izquierda, 4-6 a la derecha).
+#let portada-aula(unidad: [Unidad I], titulo: [], recursos: (), url: "servicios.unl.edu.ar/aulavirtual/fce") = context {
+  let p = tema()
+  let boton-aula(n, t) = box(width: 100%, height: 1.45cm, fill: white.transparentize(92%), stroke: 0.6pt + white.transparentize(72%), radius: 5pt, inset: (x: 10pt),
+    align(horizon, grid(columns: (1cm, 1fr, 0.6cm), align: (left + horizon, left + horizon, right + horizon),
+      circle(radius: 0.4cm, fill: p.acento, align(center + horizon, text(fill: white, weight: "bold", size: 11pt)[#n])),
+      text(fill: white, weight: "bold", size: 10pt, t),
+      text(fill: p.acento.lighten(40%), weight: "bold", size: 12pt)[↗])))
+  let filas = calc.ceil(recursos.len() / 2)
+  let celdas = range(filas).map(r => (r, r + filas)).flatten().map(i => if i < recursos.len() { boton-aula(i + 1, recursos.at(i)) } else { [] })
+  ventana(url: url, block(breakable: false, width: 100%, inset: 16pt, above: 0pt,
+    fill: gradient.linear(p.primario.lighten(4%), p.primario, p.primario.darken(22%), angle: 25deg))[
+    #set par(justify: false)
+    #text(fill: p.primario-claro, size: 8pt, tracking: 0.3em, upper(unidad))
+    #v(-4pt)
+    #text(fill: white, weight: "bold", size: 24pt, titulo)
+    #v(-6pt)
+    #line(length: 1.5cm, stroke: 2.5pt + p.acento)
+    #v(8pt)
+    #grid(columns: (1fr, 1fr), row-gutter: 8pt, column-gutter: 12pt, ..celdas)
+  ])
+}

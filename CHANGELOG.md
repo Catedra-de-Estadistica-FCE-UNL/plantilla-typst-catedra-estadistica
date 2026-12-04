@@ -3,6 +3,17 @@
 Cada versión publicada en typst.app lleva un tag `vX.Y.Z` en este repo.
 Al cambiar la versión hay que actualizar el import de los documentos (`@local/plantilla-typst-catedra-estadistica:X.Y.Z`).
 
+## Sin publicar
+
+Auditoría de los documentos: lo que se hacía con formato directo pasa al paquete.
+
+- Nuevos `etapa([...], ia: "ambar")` (título con semáforo a la derecha) y `escala-ia()` (los cinco niveles en una línea).
+- Nuevos `momentos(...)` (tarjetas `momento` en fila, del mismo alto; `momento` admite `alto:`) y `parte[...]` (barra «PARTE A · …»).
+- Nuevo `portada-aula(unidad:, titulo:, recursos:)`: réplica de la portada de una unidad del aula virtual.
+- `figura(..., epigrafe: [...])`; `lote(..., dec:, rotulo:)`; `recurso(titulo, none, ...)` sin enlace.
+- Los gráficos aceptan roles de color como texto (`"acento"`, `"primario-medio"`...) en `lineas`, `referencias`, `torta`, `histograma` y `caja-bigotes`.
+- `tabla` sin encabezado ya no dibuja el filete de cierre.
+
 ## 0.2.0 · 2026-12-04
 
 Rediseño visual: se quitan los recursos gráficos que hacían ver los documentos como hechos con IA. La forma de usar

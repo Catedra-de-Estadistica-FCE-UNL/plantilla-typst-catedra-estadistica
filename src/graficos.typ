@@ -3,6 +3,12 @@
 #import "config.typ": tema, num
 #import "paletas.typ": series
 
+// Color de un gráfico: un rol de la paleta ("primario", "acento", "primario-medio", "secundario"...) o un color directo.
+#let _color(p, x) = if type(x) == str {
+  assert(x in p, message: "rol de color desconocido: " + x)
+  p.at(x)
+} else { x }
+
 // ---------------------------------------------------------------------------
 // Escalas
 // ---------------------------------------------------------------------------
@@ -63,10 +69,13 @@
 }
 
 // Leyenda horizontal: referencias((([Serie A], color), ...))
-#let referencias(items, linea: false) = align(center, grid(columns: items.len() * 2, column-gutter: 6pt, align: horizon,
-  ..items.map(((t, c)) => (
-    if linea { box(width: 12pt, height: 2.5pt, fill: c) } else { box(width: 9pt, height: 9pt, fill: c) },
-    text(size: 8.5pt, t))).flatten()))
+//   el color puede ser un rol: referencias((([Serie], "primario"), ([Tendencia], "acento")), linea: true)
+#let referencias(items, linea: false) = context align(center, grid(columns: items.len() * 2, column-gutter: 6pt, align: horizon,
+  ..items.map(((t, c)) => {
+    let c = _color(tema(), c)
+    (if linea { box(width: 12pt, height: 2.5pt, fill: c) } else { box(width: 9pt, height: 9pt, fill: c) },
+    text(size: 8.5pt, t))
+  }).flatten()))
 
 // ---------------------------------------------------------------------------
 // Barras verticales (simples o agrupadas)
@@ -177,7 +186,7 @@
       for (i, v) in h.enumerate() {
         let xa = X(bordes.at(i))
         let xb = X(bordes.at(i + 1))
-        place(top + left, dx: xa, dy: Y(v), rect(width: xb - xa, height: alto - Y(v), fill: if relleno == auto { p.primario } else { relleno }, stroke: 0.8pt + (if borde == auto { white } else { borde })))
+        place(top + left, dx: xa, dy: Y(v), rect(width: xb - xa, height: alto - Y(v), fill: if relleno == auto { p.primario } else { _color(p, relleno) }, stroke: 0.8pt + (if borde == auto { white } else { _color(p, borde) })))
         if etiquetas { place(top + left, dx: xa, dy: Y(v) - 11pt, box(width: xb - xa, align(center, text(size: 7.5pt, num(frecuencias.at(i), dec: dec))))) }
       }
       if cortar {
@@ -198,12 +207,15 @@
   min: auto, max: auto, paso: auto, cada: 1, sombra: none, puntos: true,
   ancho: 12cm, alto: 4.5cm, colores: auto, grosor: 1.6pt, radio: 2.2pt, miles: 5, eje-y: true) = context {
   let p = tema()
-  let cs = if colores == auto { series(p) } else { colores }
+  let cs = if colores == auto { series(p) } else { colores.map(x => _color(p, x)) }
   let S = valores.pos().enumerate().map(((j, s)) => {
     let d = if type(s) == dictionary { s } else { (v: s) }
-    let c = d.at("color", default: cs.at(j))
+    let c = _color(p, d.at("color", default: cs.at(j)))
     let g = d.at("grosor", default: grosor)
-    (v: d.v, color: c, trazo: d.at("trazo", default: g + c), puntos: d.at("puntos", default: puntos))
+    // trazo: un stroke o un diccionario; su paint puede ser un rol, y si falta se usa el color de la serie
+    let t = d.at("trazo", default: none)
+    let t = if t == none { g + c } else if type(t) == dictionary { t + (paint: _color(p, t.at("paint", default: c))) } else { t }
+    (v: d.v, color: c, trazo: t, puntos: d.at("puntos", default: puntos))
   })
   let todos = S.map(s => s.v).flatten().filter(v => v != none)
   let y = escala(calc.min(..todos), calc.max(..todos), paso: paso, min: min, max: max)
@@ -277,7 +289,7 @@
   let refs = if referencias == auto { atipicos.len() + extremos.len() > 0 } else { referencias }
   box(width: ancho + 0.6cm, height: if refs { 3.15cm } else { 2.6cm }, inset: (left: 0.3cm, top: 0.1cm))[
     #place(top + left, dx: X(q1), dy: yc - hb / 2, rect(width: X(q3) - X(q1), height: hb, stroke: 1.4pt + p.primario))
-    #place(top + left, line(start: (X(mediana), yc - hb / 2), end: (X(mediana), yc + hb / 2), stroke: 2pt + (if color-mediana == auto { p.primario } else { color-mediana })))
+    #place(top + left, line(start: (X(mediana), yc - hb / 2), end: (X(mediana), yc + hb / 2), stroke: 2pt + (if color-mediana == auto { p.primario } else { _color(p, color-mediana) })))
     #place(top + left, line(start: (X(minimo), yc), end: (X(q1), yc), stroke: tr))
     #place(top + left, line(start: (X(q3), yc), end: (X(maximo), yc), stroke: tr))
     #for v in (minimo, maximo) { place(top + left, line(start: (X(v), yc - 0.15cm), end: (X(v), yc + 0.15cm), stroke: tr)) }
@@ -303,11 +315,11 @@
 // ---------------------------------------------------------------------------
 #let torta(datos, radio: 1.5cm, sufijo: " %", dec: none, colores: auto) = context {
   let p = tema()
-  let cs = if colores == auto { series(p) } else { colores }
+  let cs = if colores == auto { series(p) } else { colores.map(x => _color(p, x)) }
   let total = datos.map(d => d.at(1)).sum()
   let ini = 0deg
   let porciones = ()
-  let cs = datos.enumerate().map(((i, d)) => if d.len() > 2 { d.at(2) } else { cs.at(i) })
+  let cs = datos.enumerate().map(((i, d)) => if d.len() > 2 { _color(p, d.at(2)) } else { cs.at(i) })
   for (i, (nombre, valor, ..)) in datos.enumerate() {
     let fin = ini + valor / total * 360deg
     let pts = ((radio, radio),)
