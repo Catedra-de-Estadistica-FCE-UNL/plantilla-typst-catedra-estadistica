@@ -5,6 +5,11 @@ Al cambiar la versión hay que actualizar el import de los documentos (`@local/p
 
 ## Sin publicar
 
+- Nuevo `pendiente([qué falta], propuesta: [...])`: marca partes provisorias; todas las plantillas muestran al principio del PDF un aviso para Jonatan Perren con los pendientes. La regla 3 de la guía pasa a ser «el documento se hace igual y se marca lo provisorio».
+- Nueva plantilla `presentacion` (diapositivas 16:9): portada, `=` diapositiva de sección, `==` diapositiva nueva, `indice()`.
+- Nueva paleta `pizarra-coral` (gris pizarra con acento coral), pensada para presentaciones de la cátedra.
+- Nuevos componentes para explicar pantallas: `captura` (con recorte y zonas resaltadas numeradas), `leyenda`, `columnas`, `boton` y `flujo`.
+- `GUIA.md` y `CLAUDE.md`: recomendación de pasarle a la IA el repositorio `catedra-estadistica` (o la organización).
 - Fuente: `Source Sans Pro` (la que trae typst.app) en lugar de `Source Sans 3`. Se republica como 0.1.0.
 - `tp` y `examen`: `--input resolucion=true|false` al compilar fuerza la versión con o sin soluciones.
 - Hoja de ruta: las secciones sin número (p. ej. el video introductorio) ya no muestran un `·`; más aire antes del tiempo total.

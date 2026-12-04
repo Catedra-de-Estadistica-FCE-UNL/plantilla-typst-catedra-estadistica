@@ -5,13 +5,13 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 ## Reglas para Claude (obligatorias)
 
 1. **Usar la semántica del paquete y limitarse a ella.** Cada pieza del documento se escribe con una plantilla o un componente de esta guía: actividades, incisos `+`, `solucion`, `defi`, `tabla`, gráficos, etc. Antes de escribir algo a mano, buscar acá el componente que corresponde. También vale combinar componentes existentes o usar sus parámetros.
-2. **Nada de formato directo en los documentos.** Nada de `rgb(...)`, `text(fill: ...)`, `place(...)`, `set page`, `block(fill: ...)` ni `#let` de estilo.
-3. **Si algo no se puede expresar con el paquete:**
-   - **No inventar formato propio** ni modificar el paquete.
-   - **Avisarle al usuario** qué hace falta y por qué no existe en el paquete.
-   - **Decirle que le informe a Jonatan Perren** (mantenedor del paquete) para que lo implemente en el paquete.
-   - **Mientras tanto, la alternativa más simple con lo que ya existe**, aclarada como provisoria.
-   - **Proponer cómo debería llamarse y funcionar el componente**, para facilitarle el trabajo a Jonatan.
+2. **Nada de formato directo en los documentos.** Nada de `rgb(...)`, `text(fill: ...)`, `place(...)`, `set page`, `block(fill: ...)` ni `#let` de estilo. La única excepción es lo provisorio de la regla 3.
+3. **Si algo no se puede expresar con el paquete, el documento se hace igual:**
+   - **Resolverlo de la forma más simple**: primero combinando componentes existentes; si nada se acerca, con el mínimo formato directo, solo en esa parte.
+   - **Marcar cada parte provisoria con `#pendiente([qué falta], propuesta: [...])`**, al lado de lo provisorio. La plantilla pone sola, al principio del PDF, un aviso para Jonatan Perren (mantenedor del paquete) con todos los pendientes, su propuesta y su página.
+   - **En `propuesta:`, cómo debería llamarse y funcionar el componente**, para facilitarle el trabajo a Jonatan.
+   - **No modificar el paquete.** Jonatan agrega lo que falta y vuelve a parametrizar el documento: reemplaza lo provisorio por el componente nuevo y quita los `pendiente`.
+   - **Avisarle también al usuario**, en la respuesta, qué quedó provisorio.
 4. **Excepción:** si quien lo pide es Jonatan Perren y pide explícitamente cambiar el paquete, se implementa en `src/`, se documenta en esta guía y se anota en `CHANGELOG.md`.
 
 ```typ
@@ -21,6 +21,10 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 
 - **Fuente:** **Source Sans Pro** (viene incluida en typst.app; en local hay que instalarla. Es la versión anterior de Source Sans 3, con su nombre viejo).
 - **Ejemplos:** en `ejemplos/` hay documentos de prueba. Se compilan con `typst compile --root . ejemplos/tp.typ`.
+- **Para trabajar con IA:** pasarle siempre el repositorio de los materiales,
+  <https://github.com/Catedra-de-Estadistica-FCE-UNL/catedra-estadistica>, que tiene los documentos reales y apunta a este paquete.
+  En última instancia, la organización completa: <https://github.com/orgs/Catedra-de-Estadistica-FCE-UNL/repositories>.
+  Los dos archivos que la IA necesita leer de este paquete son `GUIA.md` (esta guía) y `CLAUDE.md`.
 - **Documentos reales:** están en el repo `catedra-estadistica`, en `typst/<Materia>/`. Son la mejor referencia de uso. La estructura replica la del Drive:
   - en la raíz: `Banners/`, consignas AATD, `Modalidad de Cursado/` y el programa;
   - subcarpetas: `Actividades introductorias/`, `Cuadernos Interactivos de Estudio/` y `TP y Resoluciones/` (mismos nombres que en typst.app);
@@ -42,6 +46,8 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 | `"ei"` | Estadística I | Licenciatura en Economía | Lectura económica. | `verde-naranja` |
 | `"ie"` | Inferencia Estadística | — | — | `fce` (azul FCE / naranja FHUC) |
 | `"catedra"` | Cátedra de Estadística | — | — | `pizarra` (gris) |
+
+Otras paletas registradas: `fce` y `pizarra-coral` (gris pizarra con acento coral, para presentaciones de la cátedra: `asignatura: ("catedra", (paleta: "pizarra-coral"))`).
 
 - **Ajustar sin registrar:** `asignatura: ("ea", (nombre: "Estadística"))`.
 - **Asignatura nueva:** agregarla en `src/asignaturas.typ`.
@@ -134,6 +140,25 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 | `preambulo` | `auto` (consignas estándar FCE), `none` o contenido propio |
 | `numeros` | `"punto"` para parciales viejos escritos con punto decimal en `$...$` |
 
+### `presentacion` — diapositivas 16:9
+```typ
+#show: presentacion.with(asignatura: ("catedra", (paleta: "pizarra-coral")), titulo: [Uso elemental de Typst],
+  subtitulo: [Cómo trabajamos los materiales en typst.app], sup: [Cátedra de Estadística · Guía para docentes])
+
+== Contenido
+#indice()                 // lista de secciones con enlaces
+= Typst y la cátedra      // diapositiva de sección: número grande y lista de sus diapositivas
+== ¿Qué es Typst?         // cada == empieza una diapositiva nueva
+```
+
+- La portada se arma sola. Parámetros: `titulo`, `subtitulo`, `sup` (rótulo superior), `autor` (al pie de la portada),
+  `detalle` (texto del pie de las diapositivas; por defecto, el título) y `version`.
+- La página mide 16 × 9 cm para que los componentes del paquete (`tener`, `caja`, `tabla`, `flujo`…) conserven su
+  proporción; en pantalla completa se escala sola.
+- Cada diapositiva tiene que entrar en una página: si algo desborda pasa a la página siguiente. Las capturas grandes
+  llevan `alto:` (unos 5,6 cm si la diapositiva solo tiene título y captura).
+- `=== Título` es un subtítulo dentro de una diapositiva.
+
 ### `documento` — modalidad, programas, protocolos, acuerdos, guías
 ```typ
 #show: documento.with(asignatura: "catedra", titulo: [Protocolo de edición del aula virtual],
@@ -208,12 +233,26 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - `ficha(([rótulo], [valor]), ...)`, `kpi([VENTAS], [\$ 12,3 M], detalle: [...])`.
 - `momento([1 · ANTES], [de cada clase], color: "acento")[...]`: para varios, un `grid` de columnas `1fr` dentro de un `block(height: ...)`.
 - `resultados(...)`, `ideas-clave(...)`.
+- `pendiente([Qué falta], propuesta: [...])`: marca una parte provisoria (regla 3). Deja «PROVISORIO n» en el lugar y la plantilla agrega al principio del PDF el aviso para Jonatan Perren.
 
 **Recursos del aula virtual**
 - `video([Título], "url", dur: [5 min])[Descripción]`.
 - `recurso([Título], "url", etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none)[Descripción]`.
 - `leer([Referencia], [Capítulo], "url")[Por qué leerlo]`.
 - `reforzar(libro([Referencia], url: "url", ([1], [Qué leer], [1.2 a 1.4]), ...), libro(...))`: guía de lectura para reforzar la unidad; cada capítulo es (número, qué leer, secciones del cuaderno), y las secciones y el `url` son opcionales.
+
+**Capturas de pantalla y pasos** (pensados para presentaciones y guías; sirven en cualquier plantilla)
+- `captura(image("src/pantalla.png"), marcas: (...), recorte: (...), alto: 5cm)`: captura con zonas resaltadas y numeradas.
+  - La imagen se pasa con `image(...)` desde el documento (la ruta es relativa al documento).
+  - `marcas`: cada una es `(x, y, ancho, alto)` en proporción de la imagen completa (`(5%, 23%, 52%, 31%)`) y se numera sola.
+    Un quinto elemento fija el número (`(5%, 58%, 21%, 21%, 1)` repite el ①; `none`, sin número).
+    Forma larga para mover el número: `(x: 15%, y: 9%, ancho: 41%, alto: 90%, insignia: center + horizon)`.
+  - `recorte: (x0, y0, x1, y1)` muestra solo esa parte; las marcas se siguen midiendo sobre la imagen completa.
+  - `ancho:` o `alto:` (uno solo). Sin ninguno, ocupa el ancho disponible.
+- `leyenda([...], [...], desde: 1)`: lista con los mismos círculos numerados que las marcas.
+- `columnas([...], [...], anchos: (3fr, 2fr), alinear: horizon)`: columnas lado a lado (captura y leyenda, dos capturas…).
+- `boton[↓]`: botón de la interfaz dentro del texto.
+- `flujo([Pull], ([Editar], [el documento]), [Push])`: pasos numerados con flechas; cada paso es contenido o (título, detalle).
 
 **Tablas**
 
@@ -306,7 +345,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 - Números en tablas y gráficos como números, no como texto.
 - Datos ficticios: indicarlo en la fuente.
 - No repetir textos que ya ponen las plantillas: encabezado, pie, versión, consignas de examen, aviso de resoluciones.
-- Los pocos dibujos propios que ya existen (el tablero de Grano Litoral, la réplica de la portada del aula) están al comienzo de su documento con `#let p = colores(...)`. Se pueden editar ahí, pero **no se crean dibujos nuevos de este tipo**: se aplica la regla 3 (avisar para que Jonatan Perren lo implemente en el paquete).
+- Los pocos dibujos propios que ya existen (el tablero de Grano Litoral, la réplica de la portada del aula) están al comienzo de su documento con `#let p = colores(...)`. Se pueden editar ahí, pero **no se crean dibujos nuevos de este tipo**: se aplica la regla 3 (se resuelve de forma provisoria y se marca con `pendiente`).
 
 ## 8. Estructura del paquete
 
@@ -322,5 +361,6 @@ src/graficos.typ     gráficos
 src/mate.typ         notación estadística
 src/plantillas.typ   documento, cuaderno, tp, consigna, examen, sec, hoja-de-ruta
 src/banner.typ       banner
+src/presentacion.typ presentacion, indice, captura, leyenda, columnas, boton, flujo
 ejemplos/            documentos de prueba (excluidos del paquete)
 ```

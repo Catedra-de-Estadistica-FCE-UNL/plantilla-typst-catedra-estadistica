@@ -6,9 +6,10 @@
 #import "src/asignaturas.typ": asignaturas, resolver-asignatura, colores
 #import "src/config.typ": cfg, tema, num, pct, texto-version
 #import "src/ia.typ": niveles-ia, nivel-ia, luces, semaforo, franja-ia, tabla-ia, semaforo-ia
-#import "src/bloques.typ": rol, destacar, pestana, caja, defi, concepto, ejemplo, tener, recuadro, pregunta, argumentar, formula, paso, calculo, lote, prop, lectura, subsec, ttl, etiqueta, circulo, enlace, recurso, video, leer, libro, reforzar, fuente, obs, tabla, figura, grafico, resultados, ficha, momento, kpi, ideas-clave
+#import "src/bloques.typ": rol, destacar, pestana, caja, defi, concepto, ejemplo, tener, recuadro, pregunta, argumentar, formula, paso, calculo, lote, prop, lectura, subsec, ttl, etiqueta, circulo, enlace, recurso, video, leer, libro, reforzar, fuente, obs, tabla, figura, grafico, resultados, ficha, momento, kpi, ideas-clave, pendiente
 #import "src/actividad.typ": actividad, solucion, aviso-resoluciones, inc, comentario, conclusion, evaluacion, verdadero, falso, vf, vof, contexto, sit, pasos, just, consignas, reglas-incisos, estilos-resolucion
 #import "src/graficos.typ": escala, ejes, referencias, barras, barras-h, barras-v, bastones, histograma, lineas, dispersion, caja-bigotes, torta, lorenz, bidireccional, normal
 #import "src/mate.typ": *
 #import "src/plantillas.typ": documento, cuaderno, sec, hoja-de-ruta, tp, consigna, examen
 #import "src/banner.typ": banner
+#import "src/presentacion.typ": presentacion, indice, captura, leyenda, columnas, boton, flujo

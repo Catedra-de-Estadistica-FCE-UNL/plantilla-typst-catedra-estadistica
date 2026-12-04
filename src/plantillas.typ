@@ -3,7 +3,7 @@
 #import "config.typ": cfg, tema, fuentes, texto-version, ordinales
 #import "asignaturas.typ": resolver-asignatura
 #import "actividad.typ": reglas-incisos
-#import "bloques.typ": ficha as _ficha, destacar
+#import "bloques.typ": ficha as _ficha, destacar, aviso-pendientes
 
 // ---------------------------------------------------------------------------
 // Estilo base (texto, párrafos, matemática). Listas y enumeraciones por defecto.
@@ -206,6 +206,7 @@
   show figure.where(kind: "catedra-formula"): it => align(start, it.body)
   cfg.update((asignatura: a, tipo: tipo, estilo: estilo, resolucion: resolucion, resoluciones: resoluciones, comentarios: comentarios) + extra)
   inicio
+  aviso-pendientes()
   doc
 }
 

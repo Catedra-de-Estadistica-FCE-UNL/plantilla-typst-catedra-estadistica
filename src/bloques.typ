@@ -388,3 +388,37 @@
     #for i in ideas.pos() { grid(columns: (0.5cm, 1fr), text(fill: p.acento, weight: "bold")[→], i) }
   ]
 }
+
+// ---------------------------------------------------------------------------
+// Pendientes para el paquete
+// ---------------------------------------------------------------------------
+
+// Marca una parte del documento resuelta de forma provisoria porque el paquete no tiene lo necesario.
+//   #pendiente([Línea de tiempo con hitos], propuesta: [linea-tiempo((fecha, hito), ...)])
+// Deja una marca chica «provisorio n» en el lugar, y la plantilla muestra al principio del PDF un aviso
+// para Jonatan Perren con todos los pendientes (qué falta, propuesta y página).
+#let pendiente(falta, propuesta: none) = context {
+  let n = query(selector(<catedra-pendiente>).before(here())).len() + 1
+  [#metadata((falta: falta, propuesta: propuesta))<catedra-pendiente>]
+  box(stroke: (paint: tema().acento, thickness: 0.6pt, dash: "dashed"), inset: (x: 3pt), outset: (y: 1.5pt), radius: 2pt,
+    text(size: 7pt, weight: "bold", fill: tema().acento)[PROVISORIO #n])
+}
+
+// Aviso con los pendientes del documento. Lo ponen solas las plantillas al principio; no se usa a mano.
+#let aviso-pendientes() = context {
+  let ps = query(<catedra-pendiente>)
+  if ps.len() == 0 { return }
+  let p = tema()
+  block(width: 100%, fill: p.acento-suave, stroke: 1.2pt + p.acento, radius: 3pt, inset: 10pt, above: 6pt, below: 12pt, breakable: false)[
+    #set par(justify: false)
+    #text(weight: "bold", fill: p.acento)[⚠ PENDIENTE PARA EL PAQUETE · Jonatán] \
+    #text(size: 0.9em)[Este documento tiene partes provisorias porque el paquete no tiene lo necesario.
+      Hay que agregarlo al paquete y volver a parametrizar el documento (buscar las marcas «PROVISORIO n»).]
+    #set text(size: 0.9em)
+    #for (i, m) in ps.enumerate() {
+      let v = m.value
+      block(above: 6pt, below: 0pt)[*#(i + 1). #v.falta* #h(1fr) #text(fill: p.secundario)[pág. #counter(page).at(m.location()).first()]
+        #if v.propuesta != none [\ #text(fill: p.secundario)[Propuesta:] #v.propuesta]]
+    }
+  ]
+}

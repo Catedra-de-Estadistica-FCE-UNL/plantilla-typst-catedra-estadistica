@@ -74,6 +74,11 @@
     secundario: rgb("#8a9bab"), neutro-suave: rgb("#f3f5f7"), primario-suave: rgb("#f3f5f7"),
     linea: rgb("#d5dbe1"),
   ),
+  // Pizarra con acento coral: presentaciones de la cátedra (el acento se ve sobre capturas grises)
+  pizarra-coral: crear-paleta(
+    primario: rgb("#34495e"), acento: rgb("#de5552"), tinta: rgb("#1f2933"),
+    secundario: rgb("#6b7b8c"), neutro-suave: rgb("#f3f5f7"),
+  ),
   // Colores institucionales FCE (azul) y FHUC (naranja): sobria
   fce: crear-paleta(
     primario: rgb("#001489"), acento: rgb("#ea7600"), tinta: rgb("#1f2933"),
