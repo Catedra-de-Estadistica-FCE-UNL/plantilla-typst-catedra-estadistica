@@ -18,17 +18,19 @@
 // Cajas
 // ---------------------------------------------------------------------------
 
-// Pestaña sólida pegada al bloque siguiente. Se corre medio filete a la izquierda para
-// alinearse con el borde exterior del filete izquierdo (que se dibuja centrado en el borde).
-#let pestana(c, t, filete: 3pt) = block(sticky: true, below: 0pt, above: 0pt,
-  move(dx: -filete / 2, box(fill: c, inset: (x: 6pt, y: 3pt), text(fill: white, weight: "bold", size: 8pt, t))))
+// Rótulo de un bloque: versalitas chicas en el color del rol, oscurecido para que se lea sobre el fondo suave.
+// Es el único estilo de rótulo de las cajas (sin pestañas ni filetes).
+#let _rotulo(c, t) = { show linebreak: [ ]; text(fill: c.darken(12%), weight: "bold", size: 8.5pt, tracking: 0.4pt, upper(t)) }
+#let _con-rotulo(c, t) = if t != none { block(sticky: true, above: 0pt, below: 5pt, _rotulo(c, t)) }
+// Compatibilidad: antes era una pestaña sólida; ahora es el rótulo común.
+#let pestana(c, t, filete: none) = _con-rotulo(c, t)
 
-// Caja con pestaña superior y filete izquierdo. Base de defi, concepto y ejemplo.
+// Caja de fondo suave con el rótulo adentro. Base de defi, concepto y tener.
 #let caja(titulo, cuerpo, color: "primario", partir: false) = context {
   let (c, s) = rol(tema(), color)
-  block(breakable: partir, above: 9pt, below: 9pt, width: 100%)[
-    #if titulo != none { pestana(c, titulo) }
-    #block(fill: s, stroke: (left: 3pt + c), inset: if partir { 10pt } else { 9pt }, width: 100%, above: 0pt, breakable: partir, cuerpo)
+  block(breakable: partir, fill: s, radius: 3pt, inset: (x: 12pt, y: 10pt), width: 100%, above: 10pt, below: 10pt)[
+    #_con-rotulo(c, titulo)
+    #cuerpo
   ]
 }
 
@@ -36,57 +38,50 @@
 #let _pie-ejemplos(rotulo, t) = if t != none { block(above: 0.65em, below: 0pt)[#emph(rotulo) #t] }
 
 //   ejemplos: casos breves al pie: defi("Escala nominal", ejemplos: [estado civil; rubro])[...]
-#let defi(titulo, cuerpo, ejemplos: none) = caja([DEFINICIÓN · #titulo], [#cuerpo#_pie-ejemplos([Ejemplos:], ejemplos)])
-#let concepto(titulo, cuerpo) = caja(upper(titulo), cuerpo)
+#let defi(titulo, cuerpo, ejemplos: none) = caja([Definición · #titulo], [#cuerpo#_pie-ejemplos([Ejemplos:], ejemplos)])
+#let concepto(titulo, cuerpo) = caja(titulo, cuerpo)
 #let contador-paso = counter("catedra-paso")
-#let ejemplo(titulo, cuerpo) = context block(above: 10pt, below: 10pt, width: 100%)[
-  #contador-paso.update(0)
-  #pestana(tema().acento)[EJEMPLO · #titulo]
-  #block(fill: tema().acento-suave, stroke: (left: 3pt + tema().acento), inset: 10pt, width: 100%, above: 0pt, breakable: true, cuerpo)
-]
+// Ejemplo: sin fondo (los gráficos y tablas quedan sobre blanco), entre un filete de acento arriba y uno fino abajo.
+#let ejemplo(titulo, cuerpo) = context {
+  let p = tema()
+  block(above: 14pt, below: 14pt, width: 100%, breakable: true,
+    stroke: (top: 1pt + p.acento, bottom: 0.5pt + p.acento.lighten(45%)), inset: (x: 0pt, top: 8pt, bottom: 10pt))[
+    #contador-paso.update(0)
+    #_con-rotulo(p.acento, [Ejemplo · #titulo])
+    #cuerpo
+  ]
+}
 
 // Nota con título en negrita dentro de la caja ("Para tener en cuenta").
 //   titulo: none = sin título; en-linea: true = el título va en la misma línea que el texto.
 //   ejemplo: ejemplo breve al pie, con el rótulo «Ejemplo.»
-#let tener(cuerpo, titulo: [PARA TENER EN CUENTA], color: "neutro", partir: false, en-linea: false, borde: 4pt, ejemplo: none) = context {
+//   borde: se conserva por compatibilidad; ya no dibuja nada.
+#let tener(cuerpo, titulo: [Para tener en cuenta], color: "neutro", partir: false, en-linea: false, borde: none, ejemplo: none) = context {
   let (c, s) = rol(tema(), color)
-  block(breakable: partir, fill: s, stroke: (left: borde + c), inset: 10pt, width: 100%, above: 10pt, below: 10pt)[
+  block(breakable: partir, fill: s, radius: 3pt, inset: (x: 12pt, y: 10pt), width: 100%, above: 10pt, below: 10pt)[
     #if titulo != none {
-      if en-linea [*#titulo* ] else [#text(weight: "bold", fill: c, size: 9.5pt, titulo) \ ]
+      if en-linea [*#titulo* ] else { _con-rotulo(c, titulo) }
     }
     #cuerpo
     #_pie-ejemplos([Ejemplo.], ejemplo)
   ]
 }
 
-// Etiqueta sobre el borde superior de una caja, centrada verticalmente en la línea
-// (el borde se interrumpe a los lados de la palabra).
-#let _etiqueta-borde(t) = context {
-  let e = box(fill: white, inset: (x: 4pt), t)
-  place(top + left, dx: 40pt, dy: -measure(e).height / 2, e)
-}
-
-// Pregunta disparadora con etiqueta (p. ej. "En la gestión").
+// Pregunta disparadora con etiqueta (p. ej. "En la gestión"): sin caja; la jerarquía la da el tamaño del texto.
 #let pregunta(etiqueta, cuerpo) = context {
   let p = tema()
-  block(breakable: false, above: 11pt, below: 10pt, width: 100%)[
-    #box(stroke: 1pt + p.acento, radius: 3pt, inset: (x: 10pt, top: 12pt, bottom: 9pt), width: 100%)[
-      #grid(columns: (0.9cm, 1fr), column-gutter: 6pt, align: horizon,
-        circle(radius: 0.38cm, fill: p.acento, align(center + horizon, text(fill: white, weight: "bold", size: 13pt)[?])),
-        text(style: "italic", fill: p.primario, size: 11pt, cuerpo))]
-    #_etiqueta-borde(text(size: 7.5pt, weight: "bold", fill: p.acento, upper(etiqueta)))
+  block(breakable: false, above: 14pt, below: 14pt, width: 100%)[
+    #_con-rotulo(p.acento, etiqueta)
+    #block(above: 0pt, text(fill: p.primario, size: 12.5pt, weight: "medium", { set par(justify: false, leading: 0.5em); cuerpo }))
   ]
 }
 
 // Actividad de argumentación: argumentar("Debate")[...]
 #let argumentar(formato, cuerpo) = context {
   let p = tema()
-  block(breakable: false, above: 10pt, below: 10pt, width: 100%)[
-    #box(stroke: 1pt + p.acento, radius: 3pt, inset: (x: 10pt, top: 11pt, bottom: 9pt), width: 100%)[
-      #grid(columns: (0.9cm, 1fr), column-gutter: 6pt, align: (center + top, left + top),
-        circle(radius: 0.36cm, fill: p.primario, align(center + horizon, text(fill: white, weight: "bold", size: 11pt)[∴])),
-        cuerpo)]
-    #_etiqueta-borde(text(size: 7.5pt, weight: "bold", fill: p.primario)[PARA ARGUMENTAR · #upper(formato)])
+  block(breakable: false, stroke: 0.6pt + p.linea, radius: 3pt, inset: (x: 12pt, y: 10pt), width: 100%, above: 10pt, below: 10pt)[
+    #_con-rotulo(p.primario, [Para argumentar · #formato])
+    #cuerpo
   ]
 }
 
@@ -100,13 +95,13 @@
     let p = tema()
     let n = if numero == auto { _numero-formula(counter(figure.where(kind: "catedra-formula")).get().first()) } else [(#numero)]
     block(breakable: false, above: 7pt, below: 7pt, width: 100%,
-      box(fill: p.primario-suave, stroke: 0.8pt + p.primario-medio, radius: 6pt, inset: (x: 12pt, y: 9pt), width: 100%,
+      box(fill: p.primario-suave, radius: 3pt, inset: (x: 12pt, y: 9pt), width: 100%,
         grid(columns: (4.3cm, 1fr, 1.2cm), align: (left + horizon, center + horizon, right + horizon),
           {
             set par(justify: false, leading: 0.5em)
             set text(fill: p.primario)
-            text(size: 8.5pt, weight: "bold", upper(nombre))
-            if caso != none [\ #text(size: 7.5pt, upper[(#caso)])]
+            text(size: 8.5pt, weight: "bold", tracking: 0.4pt, upper(nombre))
+            if caso != none [\ #text(size: 8pt, fill: p.secundario, caso)]
           },
           math.equation(block: false, math.display(ec.body)),
           text(weight: "bold", fill: p.primario, n))))
@@ -137,11 +132,12 @@
   let p = tema()
   let d(e) = if type(e) == content and e.func() == math.equation { block(above: 2pt, below: 2pt, { set align(left); math.equation(block: true, e.body) }) } else { e }
   block(breakable: false, above: 10pt, below: 10pt, width: 100%)[
-    #pestana(p.primario)[PROPOSICIÓN · #titulo]
-    #block(fill: p.primario-suave, stroke: (left: 3pt + p.primario), inset: 9pt, width: 100%, above: 0pt, below: 0pt, enunciado)
-    #block(stroke: (left: 3pt + p.primario, bottom: 0.6pt + p.primario-medio, right: 0.6pt + p.primario-medio), inset: (x: 9pt, y: 7pt), width: 100%, above: 0pt)[
-      #text(size: 8pt, weight: "bold", fill: p.acento)[DEMOSTRACIÓN]
-      #v(-2pt)
+    #block(fill: p.primario-suave, radius: (top: 3pt), inset: (x: 12pt, y: 10pt), width: 100%, above: 0pt, below: 0pt)[
+      #_con-rotulo(p.primario, [Proposición · #titulo])
+      #enunciado]
+    #block(stroke: (x: 0.6pt + p.primario-suave.darken(4%), bottom: 0.6pt + p.primario-suave.darken(4%)), radius: (bottom: 3pt), inset: (x: 12pt, y: 8pt), width: 100%, above: 0pt)[
+      #_con-rotulo(p.secundario, [Demostración])
+      #v(-4pt)
       #table(columns: (1fr, 5.4cm), stroke: none, inset: (x: 4pt, y: 5pt), align: left + horizon,
         fill: (_, y) => if calc.odd(y) { p.neutro-suave } else { white },
         ..pasos.map(((e, j)) => (d(e), text(size: 9pt, fill: p.secundario, j))).flatten())
@@ -155,7 +151,7 @@
 #let subsec(titulo) = context {
   let p = tema()
   block(above: 12pt, below: 6pt, breakable: false, sticky: true)[
-    #box(width: 7pt, height: 7pt, fill: p.acento) #h(3pt) #text(fill: p.primario, weight: "bold", size: 11.5pt, titulo)]
+    #text(fill: p.primario, weight: "bold", size: 11.5pt, titulo)]
 }
 
 // Título chico en color primario (encabezado de una tabla o bloque).
@@ -181,28 +177,30 @@
 // Recursos del aula virtual
 // ---------------------------------------------------------------------------
 
+// Tarjeta con filete fino del color del rol: rótulo, título, descripción y enlace.
 #let _recurso(color, rotulo, titulo, cuerpo, url, accion) = context {
   let (c, s) = rol(tema(), color)
   block(breakable: false, above: 10pt, below: 10pt, width: 100%,
-    box(stroke: 0.8pt + c, radius: 3pt, width: 100%, clip: true,
-      grid(columns: (2.2cm, 1fr), fill: (c, s), inset: ((x: 3pt, y: 8pt), (x: 10pt, y: 8pt)), align: (center + horizon, left + horizon),
-        text(fill: white, weight: "bold", size: 7.5pt, rotulo),
-        [#if titulo != none [#text(fill: c, weight: "bold", size: 11.5pt, titulo) \ ]
-          #text(size: 10pt, cuerpo) \
-          #link(url, text(fill: c, weight: "bold", size: 9pt, accion))])))
+    stroke: 0.7pt + c.lighten(35%), radius: 4pt, inset: (x: 12pt, y: 10pt))[
+    #set par(justify: false)
+    #_con-rotulo(c, rotulo)
+    #if titulo != none { block(above: 0pt, below: 4pt, text(fill: c.darken(15%), weight: "bold", size: 11.5pt, titulo)) }
+    #block(above: 0pt, below: 6pt, text(size: 10pt, cuerpo))
+    #link(url, text(fill: c.darken(15%), weight: "bold", size: 9.5pt, underline(offset: 2pt, stroke: 0.5pt, accion)))
+  ]
 }
 
 // recurso([Título], "https://...", etiqueta: ([AULA VIRTUAL], [MATERIAL DE LA UNIDAD]))[Descripción]
 #let recurso(titulo, url, cuerpo, etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none) = _recurso("recurso",
-  [#etiqueta.at(0) #line(length: 70%, stroke: 0.6pt + white) #etiqueta.at(1) #if dur != none [#v(2pt) #text(size: 8.5pt)[#dur]]],
-  titulo, cuerpo, url, [Ir al recurso →])
+  [#etiqueta.at(0) · #etiqueta.at(1)#if dur != none [ · #dur]],
+  titulo, cuerpo, url, [Ir al recurso])
 
 // video([Título], "https://...", dur: [5 min])[Descripción]
 #let video(titulo, url, cuerpo, dur: none) = recurso(titulo, url, cuerpo, etiqueta: ([AULA VIRTUAL], [VIDEO]), dur: dur)
 
 // leer([Autor (año). Libro.], [Capítulo 3], "https://...")[Por qué leerlo]
-#let leer(referencia, capitulo, url, cuerpo) = _recurso("lectura", [PARA \ LEER \ MÁS], none,
-  [#referencia \ #context text(fill: tema().lectura, weight: "bold", capitulo) \ #cuerpo], url, [Abrir la lectura →])
+#let leer(referencia, capitulo, url, cuerpo) = _recurso("lectura", [Para leer más], none,
+  [#referencia \ #context text(fill: tema().lectura.darken(15%), weight: "bold", capitulo) \ #cuerpo], url, [Abrir la lectura])
 
 // Libro para `reforzar`: referencia, enlace opcional y capítulos.
 // Cada capítulo es (número, qué leer, secciones del cuaderno); las secciones pueden ser none.
@@ -232,17 +230,15 @@
         }).flatten()))
     }
     if l.url != none {
-      block(above: 6pt, below: 0pt, width: 100%, align(right, link(l.url, text(fill: oscuro, weight: "bold", size: 9pt)[Abrir el libro →])))
+      block(above: 6pt, below: 0pt, width: 100%, align(right, link(l.url, text(fill: oscuro, weight: "bold", size: 9pt, underline(offset: 2pt, stroke: 0.5pt)[Abrir el libro]))))
     }
   }
-  block(breakable: false, above: 14pt, below: 10pt, width: 100%)[
-    #pestana(c)[PARA REFORZAR]
-    #block(fill: s, stroke: (left: 3pt + c), inset: (x: 12pt, top: 10pt, bottom: 11pt), width: 100%, above: 0pt)[
-      #set par(justify: false)
-      #set text(size: 9.5pt)
-      #block(below: 6pt, text(weight: "bold", size: 11pt, fill: oscuro, titulo))
-      #libros.pos().map(ver-libro).join(block(above: 12pt, below: 12pt, line(length: 100%, stroke: 0.6pt + c.lighten(30%))))
-    ]
+  block(breakable: false, fill: s, radius: 3pt, inset: (x: 12pt, top: 10pt, bottom: 11pt), width: 100%, above: 14pt, below: 10pt)[
+    #set par(justify: false)
+    #set text(size: 9.5pt)
+    #_con-rotulo(c, [Para reforzar])
+    #block(above: 0pt, below: 8pt, text(weight: "bold", size: 11pt, fill: oscuro, titulo))
+    #libros.pos().map(ver-libro).join(block(above: 12pt, below: 12pt, line(length: 100%, stroke: 0.6pt + c.lighten(30%))))
   ]
 }
 
@@ -329,8 +325,9 @@
 // Recuadro destacado con título (fondo suave y filete de acento).
 #let recuadro(titulo, cuerpo) = context {
   let p = tema()
-  block(fill: p.primario-suave, stroke: (left: 4pt + p.acento), inset: 11pt, width: 100%, above: 10pt, below: 10pt)[
-    #text(fill: p.primario, weight: "bold", size: 11.5pt, titulo)     #cuerpo
+  block(fill: p.primario-suave, radius: 3pt, inset: (x: 14pt, y: 12pt), width: 100%, above: 10pt, below: 10pt)[
+    #text(fill: p.primario, weight: "bold", size: 11.5pt, titulo) \
+    #cuerpo
   ]
 }
 
@@ -338,12 +335,12 @@
 //   numeros: números propios si no son 1, 2, 3...  (p. ej. numeros: (1, 2, 3, 8, 9))
 #let resultados(..ras, titulo: [Resultados de aprendizaje], intro: [Al finalizar la unidad, se espera que sean capaces de:], prefijo: "RA", numeros: auto) = context {
   let p = tema()
-  block(fill: p.primario-suave, stroke: (left: 4pt + p.acento), inset: 11pt, width: 100%, above: 10pt, below: 10pt)[
+  block(fill: p.primario-suave, radius: 3pt, inset: (x: 14pt, y: 12pt), width: 100%, above: 10pt, below: 10pt)[
     #text(fill: p.primario, weight: "bold", size: 11.5pt, titulo) \
     #if intro != none { text(style: "italic", size: 9.5pt, intro) }
     #set text(size: 9.6pt)
     #grid(columns: (0.9cm, 1fr), row-gutter: 5pt,
-      ..ras.pos().enumerate().map(((i, r)) => (text(fill: p.acento, weight: "bold")[#prefijo#(if numeros == auto { i + 1 } else { numeros.at(i) })], r)).flatten())
+      ..ras.pos().enumerate().map(((i, r)) => (text(fill: p.primario, weight: "bold")[#prefijo#(if numeros == auto { i + 1 } else { numeros.at(i) })], r)).flatten())
   ]
 }
 
@@ -352,10 +349,10 @@
   let p = tema()
   let ps = pares.pos()
   grid(columns: if columnas == auto { (1fr,) * ps.len() } else { columnas }, gutter: 6pt,
-    ..ps.map(((a, b)) => block(width: 100%, inset: 7pt, radius: 3pt, stroke: 0.6pt + p.acento)[
+    ..ps.map(((a, b)) => block(width: 100%, inset: (x: 9pt, y: 7pt), radius: 3pt, fill: p.neutro-suave)[
       #set text(9.5pt)
       #set par(justify: false)
-      #text(fill: p.acento, weight: "bold", a) \ #b]))
+      #text(fill: p.secundario, size: 8pt, weight: "bold", tracking: 0.4pt, upper(a)) \ #text(weight: "bold", b)]))
 }
 
 // Tarjeta con encabezado de color (momentos de la clase, etapas, etc.).
@@ -385,7 +382,7 @@
   block(breakable: false, fill: p.primario, inset: 14pt, width: 100%, above: 14pt)[
     #text(fill: white, weight: "bold", size: 13pt, titulo)
     #set text(fill: white, size: 10pt)
-    #for i in ideas.pos() { grid(columns: (0.5cm, 1fr), text(fill: p.acento, weight: "bold")[→], i) }
+    #for i in ideas.pos() { block(above: 7pt, below: 0pt, grid(columns: (0.45cm, 1fr), text(fill: p.primario-claro)[•], i)) }
   ]
 }
 
@@ -409,9 +406,9 @@
   let ps = query(<catedra-pendiente>)
   if ps.len() == 0 { return }
   let p = tema()
-  block(width: 100%, fill: p.acento-suave, stroke: 1.2pt + p.acento, radius: 3pt, inset: 10pt, above: 6pt, below: 12pt, breakable: false)[
+  block(width: 100%, fill: p.acento-suave, stroke: (paint: p.acento, thickness: 0.8pt, dash: "dashed"), radius: 3pt, inset: 10pt, above: 6pt, below: 12pt, breakable: false)[
     #set par(justify: false)
-    #text(weight: "bold", fill: p.acento)[⚠ PENDIENTE PARA EL PAQUETE · Jonatán] \
+    #text(weight: "bold", fill: p.acento)[PENDIENTE PARA EL PAQUETE · Jonatán] \
     #text(size: 0.9em)[Este documento tiene partes provisorias porque el paquete no tiene lo necesario.
       Hay que agregarlo al paquete y volver a parametrizar el documento (buscar las marcas «PROVISORIO n»).]
     #set text(size: 0.9em)

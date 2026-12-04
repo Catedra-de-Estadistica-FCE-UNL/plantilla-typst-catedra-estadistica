@@ -30,8 +30,7 @@
         ..if num { (align(center, text(fill: white, weight: "bold", size: 12pt, counter(heading).display("1"))),) },
         text(fill: white, weight: "bold", size: 12.5pt, it.body)))
   }
-  show heading.where(level: 2): it => block(above: 12pt, below: 6pt, sticky: true)[
-    #box(width: 7pt, height: 7pt, fill: p.acento) #h(3pt)
+  show heading.where(level: 2): it => block(above: 14pt, below: 6pt, sticky: true)[
     #text(fill: p.primario, weight: "bold", size: 11.5pt)[#if it.numbering != none [#counter(heading).display() ]#it.body]]
   show heading.where(level: 3): it => block(above: 10pt, below: 5pt, sticky: true, text(fill: p.primario, weight: "bold", size: 10.5pt, it.body))
   doc
@@ -46,7 +45,7 @@
     text(size: 11pt, weight: "bold", fill: p.primario)[#if it.numbering != none [#counter(heading).display(it.numbering) ]#it.body])
   show heading.where(level: 3): it => block(above: 10pt, below: 5pt, sticky: true, text(weight: "bold", fill: p.primario, it.body))
   set text(hyphenate: false)
-  set list(spacing: 6pt, marker: (text(fill: p.acento)[■], text(fill: p.acento)[–]))
+  set list(spacing: 6pt, marker: (text(fill: p.primario)[•], text(fill: p.primario)[–]))
   set enum(spacing: 6pt, numbering: n => text(fill: p.primario, weight: "bold")[#n.])
   doc
 }
@@ -136,12 +135,10 @@
     place(top + left, dx: 14.8cm, dy: 0.1cm, text(fill: p.primario.lighten(16%), weight: "bold", size: 96pt, str(numero)))
     place(top + left, dx: 2cm, dy: 0.75cm, block(width: 14cm)[
       #set par(leading: 0.5em, justify: false)
-      #text(fill: p.primario-claro, weight: "bold", size: 8.5pt, tracking: 2.5pt, upper(sup))
+      #text(fill: p.primario-claro, weight: "bold", size: 8.5pt, tracking: 0.6pt, upper(sup))
       #v(2pt)
       #text(fill: white, weight: "bold", size: tam, hyphenate: false, titulo)
-      #v(-2pt)
-      #box(fill: p.acento, width: 1.4cm, height: 2.5pt)
-      #if sub != none { v(1pt); text(fill: p.primario-claro.lighten(40%), size: 10.5pt, sub) }])
+      #if sub != none { v(4pt); text(fill: p.primario-claro.lighten(40%), size: 10.5pt, sub) }])
   },
   espacio: 3.4cm,
 )
@@ -149,7 +146,7 @@
 // Encabezado sobrio en el flujo (protocolos, acuerdos).
 #let _portada-sobria(p, sup, titulo, sub) = {
   block(width: 100%, inset: (bottom: 10pt), stroke: (bottom: 2pt + p.primario))[
-    #text(size: 9pt, weight: "bold", fill: p.secundario, tracking: 2pt, upper(sup)) \
+    #text(size: 9pt, weight: "bold", fill: p.secundario, tracking: 0.6pt, upper(sup)) \
     #v(1pt)
     #text(size: 20pt, weight: "bold", fill: p.primario, titulo)
     #if sub != none [\ #text(size: 10pt, fill: p.secundario, sub)]
@@ -283,7 +280,7 @@
   let p = tema()
   [#metadata((num: numero, titulo: if ruta == auto { titulo } else { ruta }, min: min, video: video))<catedra-sec>]
   let tiempo = if min > 0 {
-    align(right, text(size: 8.8pt, fill: p.secundario)[⏱ Tiempo estimado de lectura y comprensión: *#min min*#if video > 0 [ (incluye #video min de video)]])
+    align(right, text(size: 8.8pt, fill: p.secundario)[Tiempo estimado de lectura y comprensión: *#min min*#if video > 0 [ (incluye #video min de video)]])
   }
   if not oculta {
     v(10pt)
@@ -312,18 +309,17 @@
   let ss = query(<catedra-sec>)
   let tot = ss.map(m => m.value.min).sum(default: 0)
   let vid = ss.map(m => m.value.video).sum(default: 0)
-  // above cuenta desde el recuadro: suma la altura de la pestaña que sobresale (17pt)
-  block(stroke: 0.8pt + p.primario, radius: 3pt, inset: 10pt, width: 100%, above: 17pt + 6pt)[
-    #place(top + left, dx: -2pt, dy: -17pt, box(fill: p.primario, inset: (x: 6pt, y: 3pt), text(fill: white, weight: "bold", size: 9pt, titulo)))
+  block(width: 100%, above: 18pt)[
+    #block(below: 6pt, text(fill: p.primario, weight: "bold", size: 11.5pt, titulo))
     #set text(size: 9.3pt)
-    #table(columns: (1cm, 1fr, 1.6cm, 1.2cm), stroke: none, inset: (x: 3pt, y: 2.6pt), align: (left, left, right, right),
+    #table(columns: (1cm, 1fr, 1.6cm, 1.2cm), stroke: (_, y) => if y == 0 { (bottom: 0.6pt + p.linea) }, inset: (x: 3pt, y: 3pt), align: (left, left, right, right),
       text(size: 8pt, fill: p.secundario)[], text(size: 8pt, fill: p.secundario)[],
       text(size: 8pt, fill: p.secundario, weight: "bold")[Tiempo], text(size: 8pt, fill: p.secundario, weight: "bold")[Página],
       ..ss.map(m => {
         let v = m.value
         let l = m.location()
         (text(fill: p.acento, weight: "bold", if v.num == none [] else { v.num }),
-          link(l)[#text(fill: p.tinta, v.titulo) #box(width: 1fr, repeat[. ])],
+          link(l)[#text(fill: p.tinta, v.titulo) #box(width: 1fr, text(fill: p.linea.darken(10%), repeat[. ]))],
           [#v.min min],
           link(l, text(fill: p.secundario)[pág. #counter(page).at(l).first()]))
       }).flatten(),
@@ -395,7 +391,7 @@
   - Si es necesario, dejar constancia (en la página correspondiente) del inciso o actividad no resuelta con la leyenda #destacar["NO RESUELTO"].
   - Una vez finalizada la resolución en Word, se debe entregar el archivo en formato PDF en la sección de la tarea del aula virtual. El nombre del documento debe seguir el formato #destacar["APELLIDO (DNI).pdf"].
   Solo se puede disponer de lo expuesto en la pestaña #destacar[Material de consulta permitido] y cualquier _software_ instalado en la computadora.
-  #if tiempo != none { align(right)[⏱ Tiempo máximo de resolución: #tiempo.] }
+  #if tiempo != none { align(right)[Tiempo máximo de resolución: #tiempo.] }
 ]
 
 #let _preambulo-final(tiempo) = [
@@ -405,7 +401,7 @@
   - Registrar todos los procedimientos y/o argumentos necesarios para resolver las situaciones planteadas.
   - Resolver una actividad por hoja y rotular con letra imprenta mayúscula en cada una de ellas: #destacar["NÚMERO DE ORDEN"], #destacar["APELLIDO"], #destacar["NOMBRE"], #destacar["DNI"], #destacar["FECHA"].
   - Si es necesario, dejar constancia (en la hoja correspondiente) del inciso o ejercicio no resuelto, colocando la numeración correspondiente y la leyenda #destacar["NO RESUELTO"].
-  #if tiempo != none { align(right)[⏱ Tiempo máximo de resolución: #tiempo.] }
+  #if tiempo != none { align(right)[Tiempo máximo de resolución: #tiempo.] }
 ]
 
 #let examen(
@@ -440,7 +436,7 @@
   let cabecera = {
     grid(columns: (2.4cm, 1fr), fill: (p.acento, p.primario), inset: (x: 12pt, y: 10pt), align: horizon,
       align(center, text(fill: white, weight: "bold", rot)),
-      [#text(fill: p.primario-claro, weight: "bold", size: 8.5pt, tracking: 2pt, upper(a.nombre)) \
+      [#text(fill: p.primario-claro, weight: "bold", size: 8.5pt, tracking: 0.6pt, upper(a.nombre)) \
         #text(fill: white, weight: "bold", size: 16pt, titulo)
         #h(1fr) #text(fill: white, size: 10pt)[#fecha#if tema != none [ · Tema #tema]]])
     let info = ()
@@ -449,9 +445,9 @@
     if info.len() > 0 { block(above: 6pt, text(size: 9pt, fill: p.secundario, info.join(h(1fr)))) }
     if not resolucion and preambulo != none {
       let pre = if preambulo == auto { if tipo == "parcial" { _preambulo-parcial(tiempo) } else { _preambulo-final(tiempo) } } else { preambulo }
-      block(fill: p.neutro-suave, stroke: (left: 4pt + p.secundario), inset: 12pt, width: 100%, above: 10pt, below: 6pt, {
+      block(fill: p.neutro-suave, radius: 3pt, inset: (x: 14pt, y: 12pt), width: 100%, above: 10pt, below: 6pt, {
         set text(size: 9.8pt)
-        set list(marker: box(width: 5pt, height: 5pt, fill: p.acento, baseline: -1pt))
+        set list(marker: text(fill: p.secundario)[•])
         pre
       })
     }

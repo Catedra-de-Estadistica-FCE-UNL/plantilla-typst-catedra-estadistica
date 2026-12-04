@@ -15,7 +15,7 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 4. **Excepción:** si quien lo pide es Jonatan Perren y pide explícitamente cambiar el paquete, se implementa en `src/`, se documenta en esta guía y se anota en `CHANGELOG.md`.
 
 ```typ
-#import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
+#import "@local/plantilla-typst-catedra-estadistica:0.2.0": *
 #show: tp.with(asignatura: "ea", numero: 2, unidad: 2, titulo: [Regresión y asociación])
 ```
 
@@ -91,7 +91,7 @@ Texto de introducción.
 #sec([¿Relación determinística o estadística?], min: 10, video: 4)<s-relacion>   // 2.1
 ```
 
-- `sec(titulo, min:, video:, oculta:, ruta:)`: barra de sección más la línea "⏱ Tiempo estimado…". Se numera sola (unidad.n) y registra la sección en la hoja de ruta. `ruta:` permite otro título para la hoja. `sec(none, ...)` no lleva número; `sec("2.1", ...)` fuerza uno (forma anterior).
+- `sec(titulo, min:, video:, oculta:, ruta:)`: barra de sección más la línea "Tiempo estimado…". Se numera sola (unidad.n) y registra la sección en la hoja de ruta. `ruta:` permite otro título para la hoja. `sec(none, ...)` no lleva número; `sec("2.1", ...)` fuerza uno (forma anterior).
 - `hoja-de-ruta()`: tabla automática con secciones, tiempos, páginas (con enlace) y total. **Nunca** se escriben los tiempos a mano. Hace el salto de página (`salto: false` para evitarlo): no se agrega `#pagebreak()`.
 - Cierre de la unidad: `#ideas-clave([...], [...])`.
 
@@ -167,7 +167,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 
 | `portada:` | página y títulos | uso |
 |---|---|---|
-| `"sobria"` (por defecto) | rótulo, título y filete; 11 pt; pie con línea, versión y página; `=` con filete; viñetas ■ | protocolos, acuerdos |
+| `"sobria"` (por defecto) | rótulo, título y filete; 11 pt; pie con línea, versión y página; `=` con filete; viñetas • | protocolos, acuerdos |
 | `"institucional"` | UNL / FCE / Departamento centrado; encabezado "detalle · FCE – UNL"; número de página; `=` de color | programas |
 | `"banda"` | banda con recuadro de acento (`rotulo: [CURSADO]`); `=` como barra numerada | modalidad de cursado |
 | `"numero"` | banda con número gigante (`rotulo: "3"`) | — |
@@ -215,12 +215,12 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 
 ## 4. Componentes de contenido
 
-**Cajas**
-- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`. `defi` admite `ejemplos: [...]` (casos breves al pie, con el rótulo «Ejemplos:»).
-- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true`, `en-linea: true` (título en negrita en la misma línea) y `ejemplo: [...]` (al pie, con el rótulo «Ejemplo.»).
+**Cajas** (criterio de diseño: fondo suave sin bordes, o filete fino; nunca filete grueso a un costado ni pestañas; rótulo único en versalitas chicas dentro de la caja; sin íconos decorativos)
+- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`. `defi` y `concepto` son cajas de fondo suave; `ejemplo` va sin fondo, entre un filete de acento arriba y uno fino abajo (los gráficos quedan sobre blanco). `defi` admite `ejemplos: [...]` (casos breves al pie, con el rótulo «Ejemplos:»).
+- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true`, `en-linea: true` (título en negrita en la misma línea) y `ejemplo: [...]` (al pie, con el rótulo «Ejemplo.»). `borde:` se acepta por compatibilidad, pero ya no dibuja nada.
 - `caja(titulo, cuerpo, color:, partir:)`: base de las anteriores.
-- `recuadro([Título])[...]`: fondo suave con filete de acento.
-- `pregunta("En la gestión")[¿...?]` y `argumentar("Contraejemplo")[...]`.
+- `recuadro([Título])[...]`: fondo suave del color primario, con título.
+- `pregunta("En la gestión")[¿...?]` y `argumentar("Contraejemplo")[...]`. La pregunta va sin caja (rótulo y texto grande); `argumentar`, en una caja de filete fino.
 - `formula("Media", $overline(X) = ...$)`: se numera sola; `numero:` fuerza otro número; `caso:` indica cuándo se usa (`formula([Varianza], caso: [datos sin agrupar], $...$)`) y va en una segunda línea. Se etiqueta y se cita: `#formula(...)<f-media>` … `@f-media`.
 
 **Procedimientos resueltos**

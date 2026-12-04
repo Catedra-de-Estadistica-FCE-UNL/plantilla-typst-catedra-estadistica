@@ -16,7 +16,7 @@
 // Estilos de resolución.
 #let estilos-resolucion = (
   verde: (color: rgb("#2e9e5b"), fondo: rgb("#f3f8f2"), marca: ""),
-  mostaza: (color: rgb("#a8741a"), fondo: rgb("#fdf4e1"), marca: "✓ "),
+  mostaza: (color: rgb("#a8741a"), fondo: rgb("#fdf4e1"), marca: ""),
 )
 #let _res(c) = estilos-resolucion.at(c.resoluciones)
 
@@ -76,8 +76,7 @@
       if ia == none { barra } else { stack(dir: ttb, barra, franja-ia(ia)) })
   } else {
     block(above: 16pt, below: 8pt, sticky: true, breakable: false)[
-      #box(width: 7pt, height: 7pt, fill: p.acento) #h(3pt)
-      #text(fill: p.primario, weight: "bold", size: 11.5pt)[ACTIVIDAD #n#if titulo != none [ · #titulo]]
+      #text(fill: p.primario, weight: "bold", size: 11.5pt)[Actividad #n#if titulo != none [ · #titulo]]
       #if puntos != none {
         h(6pt)
         box(fill: p.acento-suave, radius: 2pt, inset: (x: 5pt, y: 2pt), text(fill: p.acento.darken(15%), weight: "bold", size: 8.5pt, _pts(puntos)))
@@ -103,13 +102,12 @@
   let suf = if niv >= 1 and ns.len() >= 1 {
     [ · INCISO #numbering("a", ns.at(0))#if niv >= 2 and ns.len() >= 2 { numbering("i", ns.at(1)) }]
   }
-  let tit = [#r.marca#if _es-tp(c) [RESOLUCIÓN POSIBLE] else [SOLUCIÓN] · ACTIVIDAD #n#suf]
+  let tit = [#if _es-tp(c) [RESOLUCIÓN POSIBLE] else [SOLUCIÓN] · ACTIVIDAD #n#suf]
   let mostaza = c.resoluciones == "mostaza"
   block(breakable: true, fill: r.fondo, width: 100%, above: 10pt, below: if mostaza { 10pt } else { 12pt },
-    stroke: if mostaza { 0.8pt + r.color.lighten(40%) } else { (left: 3pt + r.color) },
-    radius: if mostaza { 3pt } else { 0pt },
-    inset: if mostaza { (x: 12pt, y: 10pt) } else { 10pt })[
-    #block(sticky: true, below: if mostaza { 6pt } else { 0.65em }, text(fill: if mostaza { r.color } else { oscuro }, weight: "bold", size: 9.5pt, tit))
+    stroke: if mostaza { 0.8pt + r.color.lighten(40%) } else { none },
+    radius: 3pt, inset: (x: 12pt, y: 10pt))[
+    #block(sticky: true, below: 6pt, text(fill: if mostaza { r.color.darken(10%) } else { oscuro }, weight: "bold", size: 8.5pt, tracking: 0.4pt, tit))
     #set text(size: if mostaza { 9.8pt } else { 9.6pt })
     #set enum(numbering: (..ns) => text(fill: oscuro, weight: "bold", numbering("a.", ns.pos().last())), body-indent: 0.5em)
     #cuerpo
@@ -122,11 +120,11 @@
   if not c.resolucion { return }
   let r = _res(c)
   if c.resoluciones == "mostaza" {
-    block(width: 100%, above: 12pt, below: 6pt, breakable: false, fill: r.fondo, stroke: (left: 4pt + r.color), inset: (x: 12pt, y: 10pt))[
-      #text(fill: r.color, weight: "bold")[✓ RESOLUCIONES POSIBLES] \
+    block(width: 100%, above: 12pt, below: 6pt, breakable: false, fill: r.fondo, radius: 3pt, inset: (x: 12pt, y: 10pt))[
+      #text(fill: r.color.darken(10%), weight: "bold", size: 8.5pt, tracking: 0.4pt)[RESOLUCIONES POSIBLES] \
       *Las resoluciones son orientativas.* Puede haber otras respuestas igualmente válidas, siempre que estén bien justificadas con los datos y con los conceptos de la unidad. Cada resolución aparece debajo de su actividad.]
   } else {
-    block(fill: r.fondo, stroke: 0.8pt + r.color, inset: 11pt, width: 100%, above: 10pt)[
+    block(fill: r.fondo, radius: 3pt, inset: (x: 12pt, y: 10pt), width: 100%, above: 10pt)[
       #text(fill: r.color.darken(20%), weight: "bold")[Resoluciones posibles.] Son orientativas: puede haber otras respuestas igualmente válidas, siempre que estén bien justificadas con los datos y con los conceptos de la unidad. Cada resolución aparece debajo de su actividad.]
   }
 }
@@ -169,8 +167,7 @@
 // Situación o contexto de una actividad. `para`: "¿para qué?" de la actividad.
 #let contexto(cuerpo, para: none) = context {
   let p = tema()
-  block(fill: p.acento-suave, stroke: (left: (if para != none { 4pt } else { 3pt }) + p.acento),
-    inset: if para != none { (x: 12pt, y: 10pt) } else { 11pt }, width: 100%,
+  block(fill: p.neutro-suave, radius: 3pt, inset: (x: 12pt, y: 10pt), width: 100%,
     above: if para != none { 6pt } else { 10pt }, below: if para != none { 8pt } else { 10pt }, breakable: true)[
     #if para != none {
       grid(columns: (auto, 1fr), column-gutter: 8pt,
@@ -191,8 +188,7 @@
   let p = tema()
   let d(e) = if type(e) == content and e.func() == math.equation { block(above: 2pt, below: 2pt, { set align(left); math.equation(block: true, e.body) }) } else { e }
   block(breakable: false, above: 8pt, below: 8pt, width: 100%)[
-    #box(fill: p.primario, inset: (x: 6pt, y: 3pt), text(fill: white, weight: "bold", size: 8pt, upper(titulo)))
-    #v(-4pt)
+    #block(below: 5pt, text(fill: p.primario, weight: "bold", size: 8.5pt, tracking: 0.4pt, upper(titulo)))
     #table(columns: (1fr, 5.4cm), stroke: (x, y) => (bottom: 0.4pt + p.linea), inset: (x: 6pt, y: 5pt), align: left + horizon,
       fill: (_, y) => if y == 0 { p.primario-suave } else if calc.even(y) { p.neutro-suave } else { white },
       text(weight: "bold", size: 9pt, fill: p.primario)[Paso], text(weight: "bold", size: 9pt, fill: p.primario)[Justificación],
@@ -206,9 +202,9 @@
 // Recuadro de consignas generales.
 #let consignas(cuerpo, titulo: [CONSIGNAS GENERALES]) = context {
   let p = tema()
-  block(fill: p.neutro-suave, stroke: (left: 4pt + p.secundario), inset: 12pt, width: 100%, above: 8pt, below: 10pt)[
-    #text(fill: p.secundario, weight: "bold", size: if cfg.get().resoluciones == "mostaza" { 9.5pt } else { 10pt }, titulo) \
-    #set list(marker: box(width: 6pt, height: 6pt, fill: p.acento, baseline: -1pt))
+  block(fill: p.neutro-suave, radius: 3pt, inset: (x: 14pt, y: 12pt), width: 100%, above: 8pt, below: 10pt)[
+    #block(below: 6pt, text(fill: p.secundario.darken(15%), weight: "bold", size: 8.5pt, tracking: 0.4pt, upper(titulo)))
+    #set list(marker: text(fill: p.secundario)[•])
     #cuerpo
   ]
 }

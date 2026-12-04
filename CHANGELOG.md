@@ -3,7 +3,26 @@
 Cada versión publicada en typst.app lleva un tag `vX.Y.Z` en este repo.
 Al cambiar la versión hay que actualizar el import de los documentos (`@local/plantilla-typst-catedra-estadistica:X.Y.Z`).
 
-## Sin publicar
+## 0.2.0 · 2026-12-04
+
+Rediseño visual: se quitan los recursos gráficos que hacían ver los documentos como hechos con IA. La forma de usar
+los componentes no cambia (los documentos no hay que tocarlos, salvo el número de versión del import).
+
+- Ninguna caja lleva filete grueso a la izquierda: `caja`, `defi`, `concepto`, `tener`, `recuadro`, `resultados`, `contexto`,
+  `consignas`, `solucion` (verde), `aviso-resoluciones`, `reforzar`, `prop`, preámbulo de `examen` y bloques de código de
+  `presentacion` pasan a fondo suave con esquinas apenas redondeadas.
+- Sin pestañas: todas las cajas usan un único rótulo en versalitas chicas, dentro de la caja. `pestana` se mantiene por compatibilidad.
+- `ejemplo`: sin fondo, entre un filete de acento arriba y uno fino abajo.
+- `pregunta`: sin caja ni círculo con «?»; rótulo y texto grande. `argumentar`: caja de filete fino, sin «∴».
+- `recurso`, `video` y `leer`: tarjeta de filete fino (rótulo, título, descripción y enlace subrayado), sin columna de color.
+- Hoja de ruta sin marco ni pestaña: título y tabla con filetes finos.
+- `ficha`: tarjetas grises con rótulo chico. `ideas-clave`: viñetas en lugar de flechas.
+- Sin íconos decorativos (⏱, ⚠, ✓), sin cuadradito antes de los `==`, sin barritas de acento bajo los títulos de portada,
+  viñetas • en lugar de ■, y rótulos de portada con espaciado normal entre letras.
+- `tener(borde:)` se acepta, pero ya no dibuja nada.
+
+Además se publican los cambios que estaban pendientes:
+
 
 - Nuevo `ventana(url: ...)[...]`: ventana de navegador mínima alrededor de una captura o de una réplica de pantalla.
 - Portada `banda` (cuadernos, modalidades): 0.75 em más de espacio entre la banda y el comienzo del texto.

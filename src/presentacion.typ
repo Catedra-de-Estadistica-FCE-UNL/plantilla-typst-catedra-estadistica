@@ -42,11 +42,9 @@
 )[
   #set par(justify: false, leading: 0.5em)
   #align(horizon)[
-    #text(size: 7.5pt, weight: "bold", fill: p.primario-claro, tracking: 2pt, upper(sup))
+    #text(size: 7.5pt, weight: "bold", fill: p.primario-claro, tracking: 0.6pt, upper(sup))
     #v(6pt)
     #text(size: 27pt, weight: "bold", fill: white, titulo)
-    #v(4pt)
-    #box(width: 1.6cm, height: 3pt, fill: p.acento)
     #if subtitulo != none { v(6pt); text(size: 12pt, fill: p.primario-claro, subtitulo) }
   ]
   #place(bottom + left, text(size: 7.5pt, fill: p.primario-claro)[
@@ -65,12 +63,10 @@
       text(size: 64pt, weight: "bold", fill: p.acento, _dos-cifras(n)),
       {
         text(size: 22pt, weight: "bold", fill: white, it.body)
-        v(2pt)
-        box(width: 1.4cm, height: 2.5pt, fill: p.acento)
         if subs.len() > 0 {
           v(8pt)
           set text(size: 9.5pt, fill: p.primario-claro)
-          for h in subs { block(above: 4pt, below: 0pt, [— #h.body]) }
+          for h in subs { block(above: 4pt, below: 0pt, h.body) }
         }
       }))
   }
@@ -83,10 +79,9 @@
     #set par(justify: false, leading: 0.4em)
     #context {
       let s = _seccion-actual()
-      if s != none { block(below: 4pt, text(size: 6.5pt, weight: "bold", fill: p.acento, tracking: 1.2pt, upper(s))) }
+      if s != none { block(below: 4pt, text(size: 6.5pt, weight: "bold", fill: p.acento, tracking: 0.4pt, upper(s))) }
     }
     #text(size: 16pt, weight: "bold", fill: p.primario, it.body)
-    #block(above: 5pt, below: 0pt, box(width: 1.1cm, height: 2pt, fill: p.acento))
   ]
 }
 
@@ -121,9 +116,9 @@
         [#a.nombre · FCE-UNL#if det != none [ · #det]],
         box(fill: p.acento, inset: (x: 5pt, y: 2.5pt), text(fill: white, weight: "bold", counter(page).display())))
     })
-  set list(spacing: 0.65em, marker: (text(fill: p.acento, size: 0.75em, baseline: -0.1em)[■], text(fill: p.acento)[–]))
+  set list(spacing: 0.65em, marker: (text(fill: p.acento)[•], text(fill: p.acento)[–]))
   set enum(spacing: 0.65em, numbering: n => text(fill: p.acento, weight: "bold")[#n.])
-  show raw.where(block: true): it => block(fill: p.neutro-suave, stroke: (left: 2.5pt + p.primario), inset: 7pt, width: 100%,
+  show raw.where(block: true): it => block(fill: p.neutro-suave, radius: 3pt, inset: (x: 9pt, y: 7pt), width: 100%,
     text(size: 0.85em, it))
   show raw.where(block: false): it => box(fill: p.neutro-suave, inset: (x: 2.5pt), outset: (y: 2pt), radius: 2pt, it)
   show heading.where(level: 1): it => _diapo-seccion(p, it)
