@@ -242,7 +242,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - `pendiente([Qué falta], propuesta: [...])`: marca una parte provisoria (regla 3). Deja «PROVISORIO n» en el lugar y la plantilla agrega al principio del PDF el aviso para Jonatan Perren.
 
 **Recursos del aula virtual**
-- `video([Título], "url", dur: [5 min])[Descripción]`.
+- `video([Título], "url", dur: 4.5)[Descripción]`: `dur:` en minutos (número, se muestra «4,5 min» a la derecha del rótulo) o contenido libre (`[5 min]`).
 - `recurso([Título], "url", etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none)[Descripción]`. Con `none` en lugar de la url, muestra «Disponible en el aula virtual».
 - `leer([Referencia], [Capítulo], "url")[Por qué leerlo]`.
 - `reforzar(libro([Referencia], url: "url", ([1], [Qué leer], [1.2 a 1.4]), ...), libro(...))`: guía de lectura para reforzar la unidad; cada capítulo es (número, qué leer, secciones del cuaderno), y las secciones y el `url` son opcionales.

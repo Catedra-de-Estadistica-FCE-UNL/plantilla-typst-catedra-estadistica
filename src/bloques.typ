@@ -179,26 +179,36 @@
 // ---------------------------------------------------------------------------
 
 // Tarjeta con filete fino del color del rol: rótulo, título, descripción y enlace.
-#let _recurso(color, rotulo, titulo, cuerpo, url, accion) = context {
-  let (c, s) = rol(tema(), color)
-  block(breakable: false, above: 10pt, below: 10pt, width: 100%,
-    stroke: 0.7pt + c.lighten(35%), radius: 4pt, inset: (x: 12pt, y: 10pt))[
-    #set par(justify: false)
-    #_con-rotulo(c, rotulo)
-    #if titulo != none { block(above: 0pt, below: 4pt, text(fill: c.darken(15%), weight: "bold", size: 11.5pt, titulo)) }
-    #block(above: 0pt, below: 6pt, text(size: 10pt, cuerpo))
-    #if url == none { text(fill: c.darken(15%), weight: "bold", size: 9.5pt)[Disponible en el aula virtual] } else { link(url, text(fill: c.darken(15%), weight: "bold", size: 9.5pt, underline(offset: 2pt, stroke: 0.5pt, accion))) }
+// Tarjeta con filete fino del color del rol, en tres niveles:
+//   arriba, el rótulo (y a la derecha un dato breve, como la duración);
+//   en el medio, el título y la descripción;
+//   abajo, la acción como botón suave del color del rol.
+#let _recurso(color, rotulo, titulo, cuerpo, url, accion, dato: none) = context {
+  let p = tema()
+  let (c, s) = rol(p, color)
+  let oscuro = c.darken(18%)
+  let boton(t) = box(fill: s, radius: 3pt, inset: (x: 9pt, y: 4.5pt), text(fill: oscuro, weight: "bold", size: 9pt, t))
+  block(breakable: false, above: 12pt, below: 12pt, width: 100%,
+    stroke: 0.7pt + c.lighten(45%), radius: 5pt, inset: (x: 16pt, top: 12pt, bottom: 13pt))[
+    #set par(justify: false, leading: 0.6em)
+    #block(above: 0pt, below: 8pt, grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
+      _rotulo(c, rotulo), if dato != none { text(size: 8.5pt, fill: p.secundario, dato) }))
+    #if titulo != none { block(above: 0pt, below: 5pt, text(fill: oscuro, weight: "bold", size: 12pt, titulo)) }
+    #block(above: 0pt, below: 11pt, text(size: 10pt, cuerpo))
+    #if url == none { text(size: 9pt, fill: p.secundario)[Disponible en el aula virtual] } else { link(url, boton(accion)) }
   ]
 }
 
-// recurso([Título], "https://...", etiqueta: ([AULA VIRTUAL], [MATERIAL DE LA UNIDAD]))[Descripción]
-//   url: none = sin enlace (muestra «Disponible en el aula virtual»)
-#let recurso(titulo, url, cuerpo, etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none) = _recurso("recurso",
-  [#etiqueta.at(0) · #etiqueta.at(1)#if dur != none [ · #dur]],
-  titulo, cuerpo, url, [Ir al recurso])
+// Duración de un video: número (4.5 → «4,5 min») o contenido libre ([4 min]).
+#let _duracion(d) = if d == none { none } else if type(d) in (int, float) [#num(d) min] else { d }
 
-// video([Título], "https://...", dur: [5 min])[Descripción]
-#let video(titulo, url, cuerpo, dur: none) = recurso(titulo, url, cuerpo, etiqueta: ([AULA VIRTUAL], [VIDEO]), dur: dur)
+// recurso([Título], "https://...", etiqueta: ([AULA VIRTUAL], [MATERIAL DE LA UNIDAD]))[Descripción]
+//   url: none = sin enlace (muestra «Disponible en el aula virtual») · dur: duración, a la derecha del rótulo
+#let recurso(titulo, url, cuerpo, etiqueta: ([AULA VIRTUAL], [MATERIAL]), dur: none) = _recurso("recurso",
+  [#etiqueta.at(0) · #etiqueta.at(1)], titulo, cuerpo, url, [Ir al recurso], dato: _duracion(dur))
+
+// video([Título], "https://...", dur: 5)[Descripción]   (dur: número de minutos o [5 min])
+#let video(titulo, url, cuerpo, dur: none) = _recurso("recurso", [Aula virtual · Video], titulo, cuerpo, url, [Ver el video], dato: _duracion(dur))
 
 // leer([Autor (año). Libro.], [Capítulo 3], "https://...")[Por qué leerlo]
 #let leer(referencia, capitulo, url, cuerpo) = _recurso("lectura", [Para leer más], none,
