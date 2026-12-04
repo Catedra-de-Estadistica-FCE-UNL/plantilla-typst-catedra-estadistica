@@ -125,7 +125,7 @@
       #v(4pt)
       #text(fill: white, weight: "bold", size: 21pt, hyphenate: false, titulo)])
   },
-  espacio: 3.3cm,
+  espacio: 3.3cm + 0.75em,
 )
 
 // Banda con número gigante (trabajo práctico, consigna).

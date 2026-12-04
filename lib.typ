@@ -11,4 +11,4 @@
 #import "src/graficos.typ": escala, ejes, referencias, barras, barras-h, barras-v, bastones, histograma, lineas, dispersion, caja-bigotes, torta, lorenz, bidireccional, normal
 #import "src/mate.typ": *
 #import "src/plantillas.typ": documento, cuaderno, sec, hoja-de-ruta, tp, consigna, examen
-#import "src/presentacion.typ": presentacion, indice, captura, leyenda, columnas, boton, flujo
+#import "src/presentacion.typ": presentacion, indice, captura, ventana, leyenda, columnas, boton, flujo

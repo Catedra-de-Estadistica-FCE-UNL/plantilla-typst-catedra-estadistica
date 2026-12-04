@@ -251,6 +251,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
     Forma larga para mover el número: `(x: 15%, y: 9%, ancho: 41%, alto: 90%, insignia: center + horizon)`.
   - `recorte: (x0, y0, x1, y1)` muestra solo esa parte; las marcas se siguen midiendo sobre la imagen completa.
   - `ancho:` o `alto:` (uno solo). Sin ninguno, ocupa el ancho disponible.
+- `ventana(url: "servicios.unl.edu.ar/aulavirtual/fce")[...]`: ventana de navegador mínima (tres puntos y barra de dirección) alrededor de una captura o de una réplica de pantalla. `url: none` deja solo los puntos; `ancho:` (por defecto, 100 %).
 - `leyenda([...], [...], desde: 1)`: lista con los mismos círculos numerados que las marcas.
 - `columnas([...], [...], anchos: (3fr, 2fr), alinear: horizon)`: columnas lado a lado (captura y leyenda, dos capturas…).
 - `boton[↓]`: botón de la interfaz dentro del texto.
@@ -342,6 +343,6 @@ src/actividad.typ    actividad, solucion, incisos y elementos de evaluación
 src/graficos.typ     gráficos
 src/mate.typ         notación estadística
 src/plantillas.typ   documento, cuaderno, tp, consigna, examen, sec, hoja-de-ruta
-src/presentacion.typ presentacion, indice, captura, leyenda, columnas, boton, flujo
+src/presentacion.typ presentacion, indice, captura, ventana, leyenda, columnas, boton, flujo
 ejemplos/            documentos de prueba (excluidos del paquete)
 ```

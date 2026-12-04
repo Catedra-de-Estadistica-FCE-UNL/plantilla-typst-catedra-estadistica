@@ -215,6 +215,22 @@
     ..items.pos().enumerate().map(((i, t)) => (_insignia(desde + i, c), pad(top: 1.5pt, t))).flatten())
 }
 
+// Ventana de navegador mínima alrededor de una captura o de una réplica de pantalla:
+//   ventana(url: "servicios.unl.edu.ar/aulavirtual/fce")[#captura(...)]
+//   url: none deja solo los tres puntos. El contenido ocupa la ventana sin márgenes.
+#let ventana(cuerpo, url: none, ancho: 100%) = context {
+  let p = tema()
+  let borde = p.secundario.lighten(65%)
+  block(breakable: false, width: ancho, radius: 6pt, clip: true, stroke: 0.6pt + borde, above: 10pt, below: 6pt)[
+    #block(width: 100%, fill: p.neutro-suave, inset: (x: 10pt, y: 6pt), below: 0pt,
+      grid(columns: (auto, 1fr), column-gutter: 12pt, align: horizon,
+        stack(dir: ltr, spacing: 4pt, ..range(3).map(_ => circle(radius: 3pt, fill: p.secundario.lighten(55%)))),
+        if url != none { box(width: 100%, fill: white, radius: 4pt, inset: (x: 8pt, y: 3pt),
+          text(size: 7.5pt, fill: p.secundario, url)) } else { box(height: 7.5pt + 6pt) }))
+    #block(width: 100%, above: 0pt, below: 0pt, cuerpo)
+  ]
+}
+
 // Columnas lado a lado: columnas([...], [...], anchos: (3fr, 2fr))
 #let columnas(..cols, anchos: auto, espacio: 0.6cm, alinear: horizon) = {
   let cs = cols.pos()
