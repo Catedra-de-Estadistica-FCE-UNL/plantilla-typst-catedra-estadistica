@@ -15,7 +15,7 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
 4. **Excepción:** si quien lo pide es Jonatan Perren y pide explícitamente cambiar el paquete, se implementa en `src/`, se documenta en esta guía y se anota en `CHANGELOG.md`.
 
 ```typ
-#import "@local/plantilla-typst-catedra-estadistica:0.2.0": *
+#import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
 #show: tp.with(asignatura: "ea", numero: 2, unidad: 2, titulo: [Regresión y asociación])
 ```
 

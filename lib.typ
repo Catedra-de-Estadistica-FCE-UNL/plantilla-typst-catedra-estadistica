@@ -1,5 +1,5 @@
 // plantilla-typst-catedra-estadistica · Plantillas y componentes de la Cátedra de Estadística (FCE-UNL)
-// Uso: #import "@local/plantilla-typst-catedra-estadistica:0.2.0": *
+// Uso: #import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
 // Guía completa: GUIA.md
 
 #import "src/paletas.typ": crear-paleta, paletas, paleta, series

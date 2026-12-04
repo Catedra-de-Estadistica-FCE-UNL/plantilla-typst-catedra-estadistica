@@ -3,7 +3,7 @@
 Cada versión publicada en typst.app lleva un tag `vX.Y.Z` en este repo.
 Al cambiar la versión hay que actualizar el import de los documentos (`@local/plantilla-typst-catedra-estadistica:X.Y.Z`).
 
-## Sin publicar
+## Sin publicar (se republica como 0.1.0)
 
 Auditoría de los documentos: lo que se hacía con formato directo pasa al paquete.
 
@@ -14,10 +14,9 @@ Auditoría de los documentos: lo que se hacía con formato directo pasa al paque
 - Los gráficos aceptan roles de color como texto (`"acento"`, `"primario-medio"`...) en `lineas`, `referencias`, `torta`, `histograma` y `caja-bigotes`.
 - `tabla` sin encabezado ya no dibuja el filete de cierre.
 
-## 0.2.0 · 2026-12-04
 
-Rediseño visual: se quitan los recursos gráficos que hacían ver los documentos como hechos con IA. La forma de usar
-los componentes no cambia (los documentos no hay que tocarlos, salvo el número de versión del import).
+**Rediseño visual**: se quitan los recursos gráficos que hacían ver los documentos como hechos con IA. La forma de usar
+los componentes no cambia (los documentos no hay que tocarlos).
 
 - Ninguna caja lleva filete grueso a la izquierda: `caja`, `defi`, `concepto`, `tener`, `recuadro`, `resultados`, `contexto`,
   `consignas`, `solucion` (verde), `aviso-resoluciones`, `reforzar`, `prop`, preámbulo de `examen` y bloques de código de
@@ -32,7 +31,7 @@ los componentes no cambia (los documentos no hay que tocarlos, salvo el número 
   viñetas • en lugar de ■, y rótulos de portada con espaciado normal entre letras.
 - `tener(borde:)` se acepta, pero ya no dibuja nada.
 
-Además se publican los cambios que estaban pendientes:
+Cambios anteriores, también sin publicar:
 
 
 - Nuevo `ventana(url: ...)[...]`: ventana de navegador mínima alrededor de una captura o de una réplica de pantalla.
