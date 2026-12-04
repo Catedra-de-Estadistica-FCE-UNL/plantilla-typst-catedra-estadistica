@@ -3,7 +3,7 @@
 // Registro de asignaturas. La clave se pasa como `asignatura:` a cualquier plantilla.
 //   nombre  : como aparece en encabezados y portadas
 //   carrera : aparece en el pie ("Cátedra de Estadística · <carrera> · FCE-UNL"); none = se omite
-//   banner  : rótulo superior de los banners (por defecto, el nombre)
+//   banner  : rótulo superior de la portada del cuaderno (por defecto, el nombre)
 //   lectura : rótulo del componente lectura[...]
 //   paleta  : nombre de una paleta de paletas.typ (o un diccionario de crear-paleta)
 #let asignaturas = (

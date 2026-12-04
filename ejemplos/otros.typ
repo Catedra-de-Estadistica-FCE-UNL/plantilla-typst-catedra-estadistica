@@ -1,4 +1,4 @@
-// Protocolo (documento sobrio de cátedra), consigna AATD y banner en un solo archivo de prueba.
+// Protocolo (documento sobrio de cátedra) de prueba.
 #import "../lib.typ": *
 #show: documento.with(
   titulo: [Protocolo de edición del aula virtual],
@@ -23,11 +23,3 @@ Este protocolo vale para todas las asignaturas de la cátedra.
 
 #tener(titulo: [Antes de terminar, controlar que], color: "primario")[el archivo figure como «Disponible pero no visible».]
 
-#pagebreak()
-#banner(asignatura: "ei", numero: 1, titulo: [Un informe técnico con datos económicos],
-  detalle: [Actividad Aplicada para la Toma de Decisiones · Grupal · Unidades 1 y 2],
-  datos: (([COEF. DE GINI], [0,621]), ([VARIACIÓN REAL], [▲ 8,8 %], true)),
-  graficos: ("histograma", "lorenz"))
-#banner(asignatura: "ea", numero: 2, titulo: [Un micro caso para decidir en el aula],
-  detalle: [Actividad Aplicada para la Toma de Decisiones · Presencial · Grupos de 4 a 5],
-  datos: (([MICRO CASO · EN EL AULA], [¿Qué decide la organización?]),), graficos: ("normal",))

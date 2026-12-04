@@ -19,7 +19,7 @@
   ok-suave: auto,
   primario-claro: auto,         // texto claro sobre el primario (portadas)
   primario-medio: auto,         // segunda serie de gráficos, bordes
-  primario-oscuro: auto,        // degradé de banners
+  primario-oscuro: auto,        // variante oscura del primario
   linea: rgb("#d5dde5"),        // filetes de tablas
   cebra: auto,                  // filas alternas de tablas
   grilla: rgb("#e1e8ef"),       // grilla de gráficos

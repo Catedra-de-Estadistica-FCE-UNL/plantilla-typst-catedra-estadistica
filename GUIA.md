@@ -320,27 +320,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 
 ---
 
-## 6. Banner (archivo propio, 900 × 300 pt)
-
-```typ
-#import "@local/plantilla-typst-catedra-estadistica:0.1.0": *
-#banner(asignatura: "ei", numero: 1, titulo: [Un informe técnico con datos económicos],
-  detalle: [Actividad Aplicada para la Toma de Decisiones · Grupal · Unidades 1 y 2],
-  datos: (([COEF. DE GINI], [0,621]), ([VARIACIÓN REAL], [▲ 8,8 %], true)),
-  graficos: ("histograma", "lorenz"))
-```
-
-| parámetro | qué controla | valores |
-|---|---|---|
-| `datos` | fila superior | una tarjeta ancha o dos chicas; el tercer elemento `true` resalta el valor |
-| `graficos` | fila inferior | `"normal"`, `"cola"`, `"histograma"`, `"columnas"`, `"tendencia"`, `"lorenz"`, `"dispersion"` o contenido |
-| `sigla` | rótulo grande | por defecto `"AATD"` |
-| `seccion` | rótulo superior | por defecto `[Actividades evaluativas]` |
-| `boton` | botón inferior | por defecto `[Ir a la consigna →]`; `none` lo quita |
-
----
-
-## 7. Criterios al escribir
+## 6. Criterios al escribir
 
 - Una plantilla por documento.
 - **Antes de escribir algo a mano**, buscar el componente: tablas con `tabla`, recuadros con `tener`/`recuadro`/`caja`, incisos con `+`, soluciones con `solucion`, gráficos con `graficos`.
@@ -349,7 +329,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 - No repetir textos que ya ponen las plantillas: encabezado, pie, versión, consignas de examen, aviso de resoluciones.
 - Los pocos dibujos propios que ya existen (el tablero de Grano Litoral, la réplica de la portada del aula) están al comienzo de su documento con `#let p = colores(...)`. Se pueden editar ahí, pero **no se crean dibujos nuevos de este tipo**: se aplica la regla 3 (se resuelve de forma provisoria y se marca con `pendiente`).
 
-## 8. Estructura del paquete
+## 7. Estructura del paquete
 
 ```
 lib.typ              punto de entrada (reexporta todo)
@@ -362,7 +342,6 @@ src/actividad.typ    actividad, solucion, incisos y elementos de evaluación
 src/graficos.typ     gráficos
 src/mate.typ         notación estadística
 src/plantillas.typ   documento, cuaderno, tp, consigna, examen, sec, hoja-de-ruta
-src/banner.typ       banner
 src/presentacion.typ presentacion, indice, captura, leyenda, columnas, boton, flujo
 ejemplos/            documentos de prueba (excluidos del paquete)
 ```
