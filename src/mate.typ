@@ -23,4 +23,4 @@
 #let dF(x) = $"F"(#x)$
 
 // Monto: precio(28050) -> "$ 28.050"
-#let precio(v, dec: none) = [\$#sym.space.thin#num(v, dec: dec)]
+#let precio(val, dec: none) = [\$#sym.space.thin#num(val, dec: dec)]

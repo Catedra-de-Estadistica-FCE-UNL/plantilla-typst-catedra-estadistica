@@ -128,7 +128,7 @@
 )
 
 // Banda con número gigante (trabajo práctico, consigna).
-#let _portada-numero(p, numero, sup, titulo, sub, tam: 25pt) = (
+#let _portada-numero(p, numero, sup, titulo, subtitulo, tam: 25pt) = (
   fondo: {
     place(top + left, rect(width: 100%, height: 4.9cm, fill: p.primario))
     place(top + left, dy: 4.9cm, rect(width: 100%, height: 2pt, fill: p.acento))
@@ -138,31 +138,31 @@
       #text(fill: p.primario-claro, weight: "bold", size: 8.5pt, tracking: 0.6pt, upper(sup))
       #v(2pt)
       #text(fill: white, weight: "bold", size: tam, hyphenate: false, titulo)
-      #if sub != none { v(4pt); text(fill: p.primario-claro.lighten(40%), size: 10.5pt, sub) }])
+      #if subtitulo != none { v(4pt); text(fill: p.primario-claro.lighten(40%), size: 10.5pt, subtitulo) }])
   },
   espacio: 3.4cm,
 )
 
 // Encabezado sobrio en el flujo (protocolos, acuerdos).
-#let _portada-sobria(p, sup, titulo, sub) = {
+#let _portada-sobria(p, sup, titulo, subtitulo) = {
   block(width: 100%, inset: (bottom: 10pt), stroke: (bottom: 2pt + p.primario))[
     #text(size: 9pt, weight: "bold", fill: p.secundario, tracking: 0.6pt, upper(sup)) \
     #v(1pt)
     #text(size: 20pt, weight: "bold", fill: p.primario, titulo)
-    #if sub != none [\ #text(size: 10pt, fill: p.secundario, sub)]
+    #if subtitulo != none [\ #text(size: 10pt, fill: p.secundario, subtitulo)]
   ]
   v(4pt)
 }
 
 // Encabezado institucional centrado (programas).
-#let _portada-institucional(p, titulo, sub) = {
+#let _portada-institucional(p, titulo, subtitulo) = {
   align(center)[
     #text(10pt, weight: "bold")[UNIVERSIDAD NACIONAL DEL LITORAL] \
     #text(10pt, weight: "bold")[FACULTAD DE CIENCIAS ECONÓMICAS] \
     #text(10pt)[Departamento de Matemática – Cátedra de Estadística]
     #v(1em)
     #text(15pt, weight: "bold", fill: p.primario, titulo)
-    #if sub != none { [ \ ]; v(0.2em); text(11pt, sub) }
+    #if subtitulo != none { [ \ ]; v(0.2em); text(11pt, subtitulo) }
   ]
   v(1em)
 }
@@ -231,10 +231,10 @@
   let a = resolver-asignatura(asignatura)
   let p = a.paleta
   let sup = if sup == auto { a.nombre } else { sup }
-  let det = if detalle == auto { titulo } else { detalle }
+  let detalle-pagina = if detalle == auto { titulo } else { detalle }
   let estilo = if portada in ("banda", "numero", none) { "banda" } else { portada }
-  let pagina = if estilo == "banda" { _pagina-banda(a, det, version) }
-    else if estilo == "sobria" { _pagina-sobria(a, det, version) } else { _pagina-institucional(a, det, version) }
+  let pagina = if estilo == "banda" { _pagina-banda(a, detalle-pagina, version) }
+    else if estilo == "sobria" { _pagina-sobria(a, detalle-pagina, version) } else { _pagina-institucional(a, detalle-pagina, version) }
   let (fondo, inicio) = if portada == "banda" {
     let r = _portada-banda(p, if rotulo == none { [] } else { text(size: 13pt, rotulo) }, sup, titulo)
     (r.fondo, v(r.espacio) + if subtitulo != none { text(size: 11pt, fill: p.secundario, subtitulo) })
@@ -316,11 +316,11 @@
       text(size: 8pt, fill: p.secundario)[], text(size: 8pt, fill: p.secundario)[],
       text(size: 8pt, fill: p.secundario, weight: "bold")[Tiempo], text(size: 8pt, fill: p.secundario, weight: "bold")[Página],
       ..ss.map(m => {
-        let v = m.value
+        let val = m.value
         let l = m.location()
-        (text(fill: p.acento, weight: "bold", if v.num == none [] else { v.num }),
-          link(l)[#text(fill: p.tinta, v.titulo) #box(width: 1fr, text(fill: p.linea.darken(10%), repeat[. ]))],
-          [#v.min min],
+        (text(fill: p.acento, weight: "bold", if val.num == none [] else { val.num }),
+          link(l)[#text(fill: p.tinta, val.titulo) #box(width: 1fr, text(fill: p.linea.darken(10%), repeat[. ]))],
+          [#val.min min],
           link(l, text(fill: p.secundario)[pág. #counter(page).at(l).first()]))
       }).flatten(),
       table.cell(colspan: 4, inset: 0pt, v(4pt)),
@@ -339,8 +339,8 @@
   let resolucion = _resolucion(resolucion)
   let a = resolver-asignatura(asignatura)
   let p = a.paleta
-  let sub = if unidad != none or titulo != none [#if unidad != none [Unidad #unidad]#if unidad != none and titulo != none [ · ]#titulo]
-  let r = _portada-numero(p, numero, a.nombre, [Trabajo Práctico Nº #numero], sub)
+  let subtitulo = if unidad != none or titulo != none [#if unidad != none [Unidad #unidad]#if unidad != none and titulo != none [ · ]#titulo]
+  let r = _portada-numero(p, numero, a.nombre, [Trabajo Práctico Nº #numero], subtitulo)
   _documento(a, "tp", "Trabajo Práctico Nº " + str(numero) + if unidad != none { " · Unidad " + str(unidad) } else { "" },
     _pagina-banda(a, [Trabajo Práctico Nº #numero#if unidad != none [ · Unidad #unidad]], version),
     r.fondo, _titulos-banda, v(r.espacio), none,
@@ -374,14 +374,14 @@
 // ---------------------------------------------------------------------------
 #let _fnum(s) = {
   let partes = s.split(".")
-  let e = partes.at(0)
-  if e.len() > 4 {
+  let entero = partes.at(0)
+  if entero.len() > 4 {
     let g = ()
-    while e.len() > 3 { g.insert(0, e.slice(-3)); e = e.slice(0, -3) }
-    g.insert(0, e)
-    e = g.join(sym.space.thin)
+    while entero.len() > 3 { g.insert(0, entero.slice(-3)); entero = entero.slice(0, -3) }
+    g.insert(0, entero)
+    entero = g.join(sym.space.thin)
   }
-  if partes.len() > 1 { e + "," + partes.at(1) } else { e }
+  if partes.len() > 1 { entero + "," + partes.at(1) } else { entero }
 }
 
 #let _preambulo-parcial(tiempo) = [

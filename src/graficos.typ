@@ -16,10 +16,10 @@
 #let _paso(rango, n: 5) = {
   if rango <= 0 { return 1 }
   let crudo = rango / n
-  let e = calc.pow(10.0, calc.floor(calc.log(crudo, base: 10)))
-  let f = crudo / e
+  let potencia = calc.pow(10.0, calc.floor(calc.log(crudo, base: 10)))
+  let f = crudo / potencia
   let m = if f <= 1 { 1 } else if f <= 2 { 2 } else if f <= 2.5 { 2.5 } else if f <= 5 { 5 } else { 10 }
-  m * e
+  m * potencia
 }
 
 // (mínimo, máximo, paso) "redondos" que contienen [lo, hi].
@@ -33,12 +33,12 @@
 
 #let _ticks(a, b, st) = {
   let r = ()
-  let v = a
-  while v <= b + st * 1e-6 { r.push(calc.round(v, digits: 6)); v += st }
+  let val = a
+  while val <= b + st * 1e-6 { r.push(calc.round(val, digits: 6)); val += st }
   r
 }
 
-#let _n(v, desde: 5) = num(calc.round(v, digits: 6), desde: desde)
+#let _n(val, desde: 5) = num(calc.round(val, digits: 6), desde: desde)
 
 // ---------------------------------------------------------------------------
 // Ejes genéricos: área de trazado W x H, escala vertical (a, b, paso).
@@ -48,11 +48,11 @@
 #let ejes(W, H, y, contenido, xticks: (), xlab: none, ylab: none, grilla: true, miles: 5, eje-y: true) = context {
   let p = tema()
   let (a, b, st) = y
-  let Y(v) = H - (v - a) / (b - a) * H
+  let Y(val) = H - (val - a) / (b - a) * H
   box(width: W + 1.6cm, height: H + (if xlab == none { 0.8cm } else { 1.5cm }), inset: (left: 1.4cm, top: 0.2cm))[
-    #for v in _ticks(a, b, st) {
-      if grilla { place(top + left, dy: Y(v), line(length: W, stroke: 0.4pt + p.grilla)) }
-      place(top + left, dx: -1.05cm, dy: Y(v) - 4.5pt, box(width: 0.95cm, align(right, text(size: 7.5pt, _n(v, desde: miles)))))
+    #for val in _ticks(a, b, st) {
+      if grilla { place(top + left, dy: Y(val), line(length: W, stroke: 0.4pt + p.grilla)) }
+      place(top + left, dx: -1.05cm, dy: Y(val) - 4.5pt, box(width: 0.95cm, align(right, text(size: 7.5pt, _n(val, desde: miles)))))
     }
     #if eje-y { place(top + left, line(start: (0pt, 0pt), end: (0pt, H), stroke: 0.6pt + p.secundario)) }
     #place(top + left, line(start: (0pt, H), end: (W, H), stroke: 0.6pt + p.secundario))
@@ -93,9 +93,9 @@
     color.mix((p.primario-medio, 100% - t), (p.primario, t))
   })
   let cs = if colores != auto { colores } else if temporal { gradacion(S.len()) } else { series(p) }
-  let y = escala(min, calc.max(..S.flatten().filter(v => v != none)) * (if etiquetas { 1.1 } else { 1 }), paso: paso, min: min, max: max)
+  let y = escala(min, calc.max(..S.flatten().filter(val => val != none)) * (if etiquetas { 1.1 } else { 1 }), paso: paso, min: min, max: max)
   let (a, b, _) = y
-  let Y(v) = alto - (v - a) / (b - a) * alto
+  let Y(val) = alto - (val - a) / (b - a) * alto
   let n = categorias.len()
   let k = S.len()
   let g = ancho / n
@@ -105,12 +105,12 @@
     {
       for i in range(n) {
         for j in range(k) {
-          let v = S.at(j).at(i)
-          if v == none { continue }
+          let val = S.at(j).at(i)
+          if val == none { continue }
           let x = g * i + g / 2 - k * bw / 2 + j * bw
-          place(top + left, dx: x, dy: Y(v), rect(width: bw, height: Y(a) - Y(v), fill: cs.at(j)))
+          place(top + left, dx: x, dy: Y(val), rect(width: bw, height: Y(a) - Y(val), fill: cs.at(j)))
           if etiquetas {
-            place(top + left, dx: x - 0.4cm, dy: Y(v) - 11pt, box(width: bw + 0.8cm, align(center, text(size: 7.5pt, num(v, dec: dec) + sufijo))))
+            place(top + left, dx: x - 0.4cm, dy: Y(val) - 11pt, box(width: bw + 0.8cm, align(center, text(size: 7.5pt, num(val, dec: dec) + sufijo))))
           }
         }
       }
@@ -128,8 +128,8 @@
   let c = if color == auto { p.primario-medio } else { color }
   let m = if max == auto { calc.max(..datos.map(d => d.at(1))) / 0.9 } else { max }
   table(columns: (auto, ancho), stroke: none, inset: (x: 4pt, y: 2.5pt), align: (right + horizon, left + horizon),
-    ..datos.map(((t, v)) => (text(size: 8.5pt, t),
-      [#box(width: v / m * ancho * 0.9, height: 9pt, fill: c) #h(3pt) #text(size: 8.5pt, num(v, dec: dec) + sufijo)])).flatten())
+    ..datos.map(((t, val)) => (text(size: 8.5pt, t),
+      [#box(width: val / m * ancho * 0.9, height: 9pt, fill: c) #h(3pt) #text(size: 8.5pt, num(val, dec: dec) + sufijo)])).flatten())
 }
 
 // ---------------------------------------------------------------------------
@@ -140,9 +140,9 @@
   let c = if color == auto { p.recurso } else { color }
   let m = if max == auto { calc.max(..datos.map(d => d.at(1))) / 0.9 } else { max }
   grid(columns: datos.len(), column-gutter: 0.6cm, align: center + bottom,
-    ..datos.map(((t, v)) => stack(dir: ttb, spacing: 3pt,
-      text(size: 8.5pt, num(v, dec: dec)),
-      box(width: ancho-barra, height: v / m * alto, fill: c),
+    ..datos.map(((t, val)) => stack(dir: ttb, spacing: 3pt,
+      text(size: 8.5pt, num(val, dec: dec)),
+      box(width: ancho-barra, height: val / m * alto, fill: c),
       line(length: ancho-barra + 0.6cm, stroke: 0.6pt + p.secundario),
       text(size: 8.5pt, t))))
 }
@@ -154,11 +154,11 @@
   let p = tema()
   let y = escala(0, calc.max(..frecuencias), paso: paso, min: 0, max: max)
   let (a, b, _) = y
-  let Y(v) = alto - (v - a) / (b - a) * alto
+  let Y(val) = alto - (val - a) / (b - a) * alto
   let n = valores.len()
   let X(i) = ancho * (i + 0.5) / n
   ejes(ancho, alto, y, xlab: xlab, ylab: ylab,
-    xticks: valores.enumerate().map(((i, v)) => (X(i), if type(v) == content { v } else { num(v) })),
+    xticks: valores.enumerate().map(((i, val)) => (X(i), if type(val) == content { val } else { num(val) })),
     for (i, f) in frecuencias.enumerate() {
       place(top + left, line(start: (X(i), alto), end: (X(i), Y(f)), stroke: 2pt + p.primario))
       place(top + left, dx: X(i) - 3pt, dy: Y(f) - 3pt, circle(radius: 3pt, fill: p.acento))
@@ -172,22 +172,22 @@
 #let histograma(bordes, frecuencias, densidad: false, xlab: none, ylab: none,
   max: auto, paso: auto, ancho: 11cm, alto: 4.2cm, corte: auto, etiquetas: false, dec: none, relleno: auto, borde: auto, miles: 5) = context {
   let p = tema()
-  let h = frecuencias.enumerate().map(((i, f)) => if densidad { f / (bordes.at(i + 1) - bordes.at(i)) } else { f })
-  let y = escala(0, calc.max(..h), paso: paso, min: 0, max: max)
+  let alturas = frecuencias.enumerate().map(((i, f)) => if densidad { f / (bordes.at(i + 1) - bordes.at(i)) } else { f })
+  let y = escala(0, calc.max(..alturas), paso: paso, min: 0, max: max)
   let (a, b, _) = y
-  let Y(v) = alto - (v - a) / (b - a) * alto
+  let Y(val) = alto - (val - a) / (b - a) * alto
   let x0 = bordes.first()
   let x1 = bordes.last()
-  let X(v) = (v - x0) / (x1 - x0) * ancho
+  let X(val) = (val - x0) / (x1 - x0) * ancho
   let cortar = if corte == auto { x0 != 0 } else { corte }
   ejes(ancho, alto, y, xlab: xlab, ylab: ylab, miles: miles,
-    xticks: bordes.map(v => (X(v), num(v, desde: miles))),
+    xticks: bordes.map(val => (X(val), num(val, desde: miles))),
     {
-      for (i, v) in h.enumerate() {
+      for (i, val) in alturas.enumerate() {
         let xa = X(bordes.at(i))
         let xb = X(bordes.at(i + 1))
-        place(top + left, dx: xa, dy: Y(v), rect(width: xb - xa, height: alto - Y(v), fill: if relleno == auto { p.primario } else { _color(p, relleno) }, stroke: 0.8pt + (if borde == auto { white } else { _color(p, borde) })))
-        if etiquetas { place(top + left, dx: xa, dy: Y(v) - 11pt, box(width: xb - xa, align(center, text(size: 7.5pt, num(frecuencias.at(i), dec: dec))))) }
+        place(top + left, dx: xa, dy: Y(val), rect(width: xb - xa, height: alto - Y(val), fill: if relleno == auto { p.primario } else { _color(p, relleno) }, stroke: 0.8pt + (if borde == auto { white } else { _color(p, borde) })))
+        if etiquetas { place(top + left, dx: xa, dy: Y(val) - 11pt, box(width: xb - xa, align(center, text(size: 7.5pt, num(frecuencias.at(i), dec: dec))))) }
       }
       if cortar {
         for dx in (0.15cm, 0.3cm) {
@@ -217,10 +217,10 @@
     let t = if t == none { g + c } else if type(t) == dictionary { t + (paint: _color(p, t.at("paint", default: c))) } else { t }
     (v: d.v, color: c, trazo: t, puntos: d.at("puntos", default: puntos))
   })
-  let todos = S.map(s => s.v).flatten().filter(v => v != none)
+  let todos = S.map(s => s.v).flatten().filter(val => val != none)
   let y = escala(calc.min(..todos), calc.max(..todos), paso: paso, min: min, max: max)
   let (a, b, _) = y
-  let Y(v) = alto - (v - a) / (b - a) * alto
+  let Y(val) = alto - (val - a) / (b - a) * alto
   let n = etiquetas.len()
   let X(i) = (i + 0.5) / n * ancho
   let graf = ejes(ancho, alto, y, xlab: xlab, ylab: ylab, miles: miles, eje-y: eje-y,
@@ -236,7 +236,7 @@
           let (u, w) = (s.v.at(i), s.v.at(i + 1))
           if u != none and w != none { place(top + left, line(start: (X(i), Y(u)), end: (X(i + 1), Y(w)), stroke: s.trazo)) }
         }
-        if s.puntos { for (i, v) in s.v.enumerate() { if v != none { place(top + left, dx: X(i) - radio, dy: Y(v) - radio, circle(radius: radio, fill: c)) } } }
+        if s.puntos { for (i, val) in s.v.enumerate() { if val != none { place(top + left, dx: X(i) - radio, dy: Y(val) - radio, circle(radius: radio, fill: c)) } } }
       }
     })
   if leyenda != none {
@@ -257,10 +257,10 @@
   let (xa, xb, xs-paso) = escala(calc.min(..xs), calc.max(..xs), paso: xpaso, min: xmin, max: xmax)
   let y = escala(calc.min(..ys, if cero { 0 } else { calc.min(..ys) }), calc.max(..ys), paso: ypaso, min: ymin, max: ymax)
   let (a, b, _) = y
-  let X(v) = (v - xa) / (xb - xa) * ancho
-  let Y(v) = alto - (v - a) / (b - a) * alto
+  let X(val) = (val - xa) / (xb - xa) * ancho
+  let Y(val) = alto - (val - a) / (b - a) * alto
   ejes(ancho, alto, y, xlab: xlab, ylab: ylab,
-    xticks: _ticks(xa, xb, xs-paso).map(v => (X(v), _n(v))),
+    xticks: _ticks(xa, xb, xs-paso).map(val => (X(val), _n(val))),
     {
       if cero { place(top + left, line(start: (0pt, Y(0)), end: (ancho, Y(0)), stroke: (paint: p.acento, thickness: 1pt, dash: "dashed"))) }
       if recta != none {
@@ -280,7 +280,7 @@
   let p = tema()
   let todos = (minimo, maximo) + atipicos + extremos
   let (xa, xb, st) = escala(calc.min(..todos), calc.max(..todos), paso: paso, min: desde, max: hasta)
-  let X(v) = (v - xa) / (xb - xa) * ancho
+  let X(val) = (val - xa) / (xb - xa) * ancho
   let yc = 0.9cm
   let hb = 0.5cm
   let tr = 1.2pt + p.primario
@@ -292,13 +292,13 @@
     #place(top + left, line(start: (X(mediana), yc - hb / 2), end: (X(mediana), yc + hb / 2), stroke: 2pt + (if color-mediana == auto { p.primario } else { _color(p, color-mediana) })))
     #place(top + left, line(start: (X(minimo), yc), end: (X(q1), yc), stroke: tr))
     #place(top + left, line(start: (X(q3), yc), end: (X(maximo), yc), stroke: tr))
-    #for v in (minimo, maximo) { place(top + left, line(start: (X(v), yc - 0.15cm), end: (X(v), yc + 0.15cm), stroke: tr)) }
-    #for v in atipicos { place(top + left, dx: X(v) - 4pt, dy: yc - 4pt, alejado) }
-    #for v in extremos { place(top + left, dx: X(v) - 4pt, dy: yc - 4pt, muy-alejado) }
+    #for val in (minimo, maximo) { place(top + left, line(start: (X(val), yc - 0.15cm), end: (X(val), yc + 0.15cm), stroke: tr)) }
+    #for val in atipicos { place(top + left, dx: X(val) - 4pt, dy: yc - 4pt, alejado) }
+    #for val in extremos { place(top + left, dx: X(val) - 4pt, dy: yc - 4pt, muy-alejado) }
     #place(top + left, dy: 1.6cm, line(length: ancho, stroke: 0.6pt + p.secundario))
-    #for v in _ticks(xa, xb, st) {
-      place(top + left, line(start: (X(v), 1.6cm), end: (X(v), 1.7cm), stroke: 0.6pt + p.secundario))
-      place(top + left, dx: X(v) - 0.5cm, dy: 1.75cm, box(width: 1cm, align(center, text(size: 7.5pt, _n(v)))))
+    #for val in _ticks(xa, xb, st) {
+      place(top + left, line(start: (X(val), 1.6cm), end: (X(val), 1.7cm), stroke: 0.6pt + p.secundario))
+      place(top + left, dx: X(val) - 0.5cm, dy: 1.75cm, box(width: 1cm, align(center, text(size: 7.5pt, _n(val)))))
     }
     #if xlab != none { place(top + left, dy: 2.15cm, box(width: ancho, align(center, text(size: 8.5pt, fill: p.secundario, xlab)))) }
     #if refs {
@@ -346,10 +346,10 @@
   let S = lado
   let pts = p-acum.zip(q-acum).map(((x, y)) => (x * S, S - y * S))
   box(width: S + 2cm, height: S + 1.4cm, inset: (left: 1.4cm, top: 0.2cm))[
-    #for v in (0, 0.2, 0.4, 0.6, 0.8, 1) {
-      place(top + left, dy: S - v * S, line(length: S, stroke: 0.4pt + p.grilla))
-      place(top + left, dx: -0.75cm, dy: S - v * S - 4.5pt, box(width: 0.6cm, align(right, text(size: 7.5pt, num(v)))))
-      place(top + left, dx: v * S - 0.4cm, dy: S + 3pt, box(width: 0.8cm, align(center, text(size: 7.5pt, num(v)))))
+    #for val in (0, 0.2, 0.4, 0.6, 0.8, 1) {
+      place(top + left, dy: S - val * S, line(length: S, stroke: 0.4pt + p.grilla))
+      place(top + left, dx: -0.75cm, dy: S - val * S - 4.5pt, box(width: 0.6cm, align(right, text(size: 7.5pt, num(val)))))
+      place(top + left, dx: val * S - 0.4cm, dy: S + 3pt, box(width: 0.8cm, align(center, text(size: 7.5pt, num(val)))))
     }
     #place(top + left, polygon(fill: p.acento-suave, stroke: none, ..pts, (S, 0pt)))
     #place(top + left, line(start: (0pt, S), end: (S, 0pt), stroke: 1pt + p.secundario))
@@ -375,25 +375,25 @@
   ancho: 9cm, rotulo: 2.2cm, sufijo: " %", dec: 1) = context {
   let p = tema()
   let (xa, xb, st) = escala(calc.min(0, ..valores), calc.max(0, ..valores), paso: paso, min: desde, max: hasta)
-  let X(v) = (v - xa) / (xb - xa) * ancho
+  let X(val) = (val - xa) / (xb - xa) * ancho
   let L = rotulo
   let rh = 0.75cm
   let H = rh * categorias.len()
   box(width: L + ancho + 0.4cm, height: H + 1.3cm)[
-    #for v in _ticks(xa, xb, st) {
-      place(top + left, dx: L + X(v), line(start: (0pt, 0pt), end: (0pt, H), stroke: 0.4pt + p.grilla))
-      place(top + left, dx: L + X(v) - 0.5cm, dy: H + 3pt, box(width: 1cm, align(center, text(size: 7.5pt, _n(v)))))
+    #for val in _ticks(xa, xb, st) {
+      place(top + left, dx: L + X(val), line(start: (0pt, 0pt), end: (0pt, H), stroke: 0.4pt + p.grilla))
+      place(top + left, dx: L + X(val) - 0.5cm, dy: H + 3pt, box(width: 1cm, align(center, text(size: 7.5pt, _n(val)))))
     }
-    #for (i, (k, v)) in categorias.zip(valores).enumerate() {
+    #for (i, (k, val)) in categorias.zip(valores).enumerate() {
       let y = rh * i + 0.15cm
-      let x1 = calc.min(X(0), X(v))
-      let x2 = calc.max(X(0), X(v))
+      let x1 = calc.min(X(0), X(val))
+      let x2 = calc.max(X(0), X(val))
       let total = type(k) == str and k == "Total"
       place(top + left, dy: y + 0.1cm, box(width: L - 0.2cm, align(right, text(size: 8.5pt, weight: if total { "bold" } else { "regular" }, k))))
-      place(top + left, dx: L + x1, dy: y, rect(width: x2 - x1, height: 0.45cm, fill: if v >= 0 { p.primario } else { p.acento }))
-      let e = (if v > 0 { "+" } else { "" }) + num(v, dec: dec) + sufijo
-      let lx = if v >= 0 { L + x2 + 3pt } else { L + x1 - 1.25cm }
-      place(top + left, dx: lx, dy: y + 0.08cm, box(width: 1.2cm, align(if v >= 0 { left } else { right }, text(size: 7.5pt, e))))
+      place(top + left, dx: L + x1, dy: y, rect(width: x2 - x1, height: 0.45cm, fill: if val >= 0 { p.primario } else { p.acento }))
+      let rotulo-valor = (if val > 0 { "+" } else { "" }) + num(val, dec: dec) + sufijo
+      let lx = if val >= 0 { L + x2 + 3pt } else { L + x1 - 1.25cm }
+      place(top + left, dx: lx, dy: y + 0.08cm, box(width: 1.2cm, align(if val >= 0 { left } else { right }, text(size: 7.5pt, rotulo-valor))))
     }
     #place(top + left, dx: L + X(0), line(start: (0pt, 0pt), end: (0pt, H), stroke: 1pt + p.tinta))
     #if xlab != none { place(top + left, dx: L, dy: H + 0.6cm, box(width: ancho, align(center, text(size: 8.5pt, fill: p.secundario, xlab)))) }

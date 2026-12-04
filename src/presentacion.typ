@@ -24,7 +24,7 @@
 }
 
 // Diapositivas de nivel 2 que pertenecen a la sección n.
-#let _diapos-de(n) = query(heading.where(level: 2)).filter(h => _secciones.at(h.location()).first() == n)
+#let _diapos-de(n) = query(heading.where(level: 2)).filter(diapo => _secciones.at(diapo.location()).first() == n)
 
 // Portada: fondo primario, banda oscura a la derecha con un recuadro de acento.
 #let _portada-presentacion(p, sup, titulo, subtitulo, autor, version) = page(
@@ -66,7 +66,7 @@
         if subs.len() > 0 {
           v(8pt)
           set text(size: 9.5pt, fill: p.primario-claro)
-          for h in subs { block(above: 4pt, below: 0pt, h.body) }
+          for diapo in subs { block(above: 4pt, below: 0pt, diapo.body) }
         }
       }))
   }
@@ -101,7 +101,7 @@
   let a = resolver-asignatura(asignatura)
   let p = a.paleta
   let sup = if sup == auto { a.nombre } else { sup }
-  let det = if detalle == auto { titulo } else { detalle }
+  let detalle-pagina = if detalle == auto { titulo } else { detalle }
   set document(title: titulo-texto(titulo), author: "Cátedra de Estadística · FCE-UNL")
   show: _base.with(p, tam: 10.5pt, interlineado: 0.55em, parrafos: 0.75em)
   set par(justify: false)
@@ -113,7 +113,7 @@
     footer: context {
       set text(size: 6.5pt, fill: p.secundario)
       grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
-        [#a.nombre · FCE-UNL#if det != none [ · #det]],
+        [#a.nombre · FCE-UNL#if detalle-pagina != none [ · #detalle-pagina]],
         box(fill: p.acento, inset: (x: 5pt, y: 2.5pt), text(fill: white, weight: "bold", counter(page).display())))
     })
   set list(spacing: 0.65em, marker: (text(fill: p.acento)[•], text(fill: p.acento)[–]))
@@ -135,9 +135,9 @@
   let p = tema()
   let hs = query(heading.where(level: 1))
   grid(columns: (auto, 1fr), column-gutter: 10pt, row-gutter: 10pt, align: horizon,
-    ..hs.enumerate().map(((i, h)) => (
+    ..hs.enumerate().map(((i, seccion)) => (
       text(size: 19pt, weight: "bold", fill: p.acento, _dos-cifras(i + 1)),
-      link(h.location(), text(size: 13pt, weight: "bold", fill: p.primario, h.body)),
+      link(seccion.location(), text(size: 13pt, weight: "bold", fill: p.primario, seccion.body)),
     )).flatten())
 }
 
@@ -189,11 +189,11 @@
         let n = if n == auto { i + 1 } else { n }
         let ins = d.at("insignia", default: top + left)
         let (x, y) = ((d.x - x0) * W, (d.y - y0) * H)
-        let (w, h) = (d.ancho * W, d.alto * H)
-        place(top + left, dx: x, dy: y, rect(width: w, height: h, radius: 2pt, stroke: 1.6pt + c, fill: c.transparentize(88%)))
+        let (w, alto-marca) = (d.ancho * W, d.alto * H)
+        place(top + left, dx: x, dy: y, rect(width: w, height: alto-marca, radius: 2pt, stroke: 1.6pt + c, fill: c.transparentize(88%)))
         if n != none {
           let cx = x + if ins.x == center { w / 2 } else if ins.x == right { w } else { 0pt }
-          let cy = y + if ins.y == horizon { h / 2 } else if ins.y == bottom { h } else { 0pt }
+          let cy = y + if ins.y == horizon { alto-marca / 2 } else if ins.y == bottom { alto-marca } else { 0pt }
           place(top + left, dx: cx - 7pt, dy: cy - 7pt, _insignia(n, c))
         }
       }

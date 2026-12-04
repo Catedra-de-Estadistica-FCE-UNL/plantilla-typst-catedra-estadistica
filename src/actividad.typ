@@ -186,13 +186,13 @@
 // Demostración en pasos con columna de justificación vacía para completar.
 #let pasos(filas, titulo: [Demostración para justificar]) = context {
   let p = tema()
-  let d(e) = if type(e) == content and e.func() == math.equation { block(above: 2pt, below: 2pt, { set align(left); math.equation(block: true, e.body) }) } else { e }
+  let d(expr) = if type(expr) == content and expr.func() == math.equation { block(above: 2pt, below: 2pt, { set align(left); math.equation(block: true, expr.body) }) } else { expr }
   block(breakable: false, above: 8pt, below: 8pt, width: 100%)[
     #block(below: 5pt, text(fill: p.primario, weight: "bold", size: 8.5pt, tracking: 0.4pt, upper(titulo)))
     #table(columns: (1fr, 5.4cm), stroke: (x, y) => (bottom: 0.4pt + p.linea), inset: (x: 6pt, y: 5pt), align: left + horizon,
       fill: (_, y) => if y == 0 { p.primario-suave } else if calc.even(y) { p.neutro-suave } else { white },
       text(weight: "bold", size: 9pt, fill: p.primario)[Paso], text(weight: "bold", size: 9pt, fill: p.primario)[Justificación],
-      ..filas.enumerate().map(((i, e)) => (d(e), text(fill: p.secundario, size: 9pt)[(#(i + 1)) ……………………………………])).flatten())
+      ..filas.enumerate().map(((i, expr)) => (d(expr), text(fill: p.secundario, size: 9pt)[(#(i + 1)) ……………………………………])).flatten())
   ]
 }
 

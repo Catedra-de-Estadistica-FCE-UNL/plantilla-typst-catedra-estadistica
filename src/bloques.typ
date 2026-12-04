@@ -125,13 +125,13 @@
 //   lote(850, 900, 920, 1000, 4500)  →  850   900   920   1.000   4.500
 //   dec: decimales fijos (lote(2.1, 2.0, dec: 1) → 2,1   2,0) · rotulo: nombre del lote delante (rotulo: [Bono])
 #let lote(..valores, dec: none, rotulo: none) = align(center, block(above: 0.8em, below: 0.8em,
-  [#if rotulo != none [*#rotulo:* #h(0.5em)]#valores.pos().map(v => box(num(v, dec: dec, desde: 4))).join(h(0.9em))]))
+  [#if rotulo != none [*#rotulo:* #h(0.5em)]#valores.pos().map(val => box(num(val, dec: dec, desde: 4))).join(h(0.9em))]))
 
 // Proposición con demostración paso a paso:
 //   prop("Título")[Enunciado][($paso_1$, [justificación]), ($paso_2$, [justificación])]
 #let prop(titulo, enunciado, pasos, cierre: none) = context {
   let p = tema()
-  let d(e) = if type(e) == content and e.func() == math.equation { block(above: 2pt, below: 2pt, { set align(left); math.equation(block: true, e.body) }) } else { e }
+  let d(expr) = if type(expr) == content and expr.func() == math.equation { block(above: 2pt, below: 2pt, { set align(left); math.equation(block: true, expr.body) }) } else { expr }
   block(breakable: false, above: 10pt, below: 10pt, width: 100%)[
     #block(fill: p.primario-suave, radius: (top: 3pt), inset: (x: 12pt, y: 10pt), width: 100%, above: 0pt, below: 0pt)[
       #_con-rotulo(p.primario, [Proposición · #titulo])
@@ -141,7 +141,7 @@
       #v(-4pt)
       #table(columns: (1fr, 5.4cm), stroke: none, inset: (x: 4pt, y: 5pt), align: left + horizon,
         fill: (_, y) => if calc.odd(y) { p.neutro-suave } else { white },
-        ..pasos.map(((e, j)) => (d(e), text(size: 9pt, fill: p.secundario, j))).flatten())
+        ..pasos.map(((expr, j)) => (d(expr), text(size: 9pt, fill: p.secundario, j))).flatten())
       #if cierre != none { v(-2pt); text(size: 9.6pt, cierre) }
     ]
   ]
@@ -298,7 +298,7 @@
     inset: if inset == auto { if c.estilo in ("sobria", "institucional") { 7pt } else { (x: 7pt, y: 4.5pt) } } else { inset },
     stroke: if fil { (x, y) => if y > 0 or c.estilo == "sobria" { (bottom: 0.4pt + p.linea) } } else { none },
     fill: (x, y) => if y == 0 and encabezado != none { p.primario } else if destacar-primera and x == 0 { p.primario-suave } else if ceb and calc.even(y) { if c.estilo in ("sobria", "institucional") { p.neutro-suave } else { p.cebra } },
-    ..if encabezado != none { (table.header(..encabezado.map(h => text(fill: white, weight: "bold", size: if c.estilo == "institucional" { tam } else { tam - 0.5pt }, celda(h)))),) },
+    ..if encabezado != none { (table.header(..encabezado.map(enc => text(fill: white, weight: "bold", size: if c.estilo == "institucional" { tam } else { tam - 0.5pt }, celda(enc)))),) },
     ..filas.enumerate().map(((i, r)) => r.enumerate().map(((j, x)) =>
       if destacar-primera and j == 0 { text(size: tam, fill: p.primario, weight: "bold", celda(x)) }
       else { text(size: tam, weight: if total and i == filas.len() - 1 { "bold" } else { "regular" }, celda(x)) })).flatten(),
@@ -388,9 +388,9 @@
   let n = ms.len()
   let w = (disp.width - espacio * (n - 1)) / n
   let tarjeta(m, alto) = momento(m.at(0), m.at(1), m.at(2), color: m.at(3, default: "primario"), alto: alto)
-  let h = calc.max(..ms.map(m => measure(block(width: w, tarjeta(m, auto))).height))
+  let altura = calc.max(..ms.map(m => measure(block(width: w, tarjeta(m, auto))).height))
   block(breakable: false, above: 10pt, below: 10pt,
-    grid(columns: (1fr,) * n, column-gutter: espacio, ..ms.map(m => block(height: h, tarjeta(m, 100%)))))
+    grid(columns: (1fr,) * n, column-gutter: espacio, ..ms.map(m => block(height: altura, tarjeta(m, 100%)))))
 })
 
 // Divisor de partes dentro de una unidad: parte[Series anuales]  →  barra «PARTE A · SERIES ANUALES»
@@ -451,9 +451,9 @@
       Hay que agregarlo al paquete y volver a parametrizar el documento (buscar las marcas «PROVISORIO n»).]
     #set text(size: 0.9em)
     #for (i, m) in ps.enumerate() {
-      let v = m.value
-      block(above: 6pt, below: 0pt)[*#(i + 1). #v.falta* #h(1fr) #text(fill: p.secundario)[pág. #counter(page).at(m.location()).first()]
-        #if v.propuesta != none [\ #text(fill: p.secundario)[Propuesta:] #v.propuesta]]
+      let val = m.value
+      block(above: 6pt, below: 0pt)[*#(i + 1). #val.falta* #h(1fr) #text(fill: p.secundario)[pág. #counter(page).at(m.location()).first()]
+        #if val.propuesta != none [\ #text(fill: p.secundario)[Propuesta:] #val.propuesta]]
     }
   ]
 }

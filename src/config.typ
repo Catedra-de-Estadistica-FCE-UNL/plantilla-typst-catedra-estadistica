@@ -21,17 +21,17 @@
 #let ordinales = ("Primer", "Segundo", "Tercer", "Cuarto", "Quinto", "Sexto", "Séptimo")
 
 // "Versión noviembre 2026". auto = mes y año de compilación; none = no se muestra.
-#let texto-version(v) = if v == none { none } else if v == auto {
-  let h = datetime.today()
-  [Versión #meses.at(h.month() - 1) #h.year()]
-} else [Versión #v]
+#let texto-version(val) = if val == none { none } else if val == auto {
+  let hoy = datetime.today()
+  [Versión #meses.at(hoy.month() - 1) #hoy.year()]
+} else [Versión #val]
 
 // Formatea un número en castellano: coma decimal y punto de miles (desde 5 cifras).
 //   num(1234.5) -> "1234,5"   num(201121) -> "201.121"   num(0.5, dec: 2) -> "0,50"
-#let num(v, dec: none, miles: ".", desde: 5) = {
-  if type(v) == content { return v }
-  if type(v) == str { v = float(v) }
-  let x = if dec != none { calc.round(float(v), digits: dec) } else { v }
+#let num(val, dec: none, miles: ".", desde: 5) = {
+  if type(val) == content { return val }
+  if type(val) == str { val = float(val) }
+  let x = if dec != none { calc.round(float(val), digits: dec) } else { val }
   let neg = x < 0
   let a = calc.abs(x)
   let s = if type(a) == int { str(a) } else if dec == 0 { str(int(calc.round(a))) } else {
@@ -53,4 +53,4 @@
 }
 
 // Porcentaje: pct(12.5) -> "12,5 %"
-#let pct(v, dec: none) = num(v, dec: dec) + " %"
+#let pct(val, dec: none) = num(val, dec: dec) + " %"

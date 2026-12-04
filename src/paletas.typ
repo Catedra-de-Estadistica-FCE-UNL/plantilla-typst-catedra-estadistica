@@ -24,7 +24,7 @@
   cebra: auto,                  // filas alternas de tablas
   grilla: rgb("#e1e8ef"),       // grilla de gráficos
 ) = {
-  let d(v, x) = if v == auto { x } else { v }
+  let d(val, x) = if val == auto { x } else { val }
   (
     primario: primario,
     acento: acento,
