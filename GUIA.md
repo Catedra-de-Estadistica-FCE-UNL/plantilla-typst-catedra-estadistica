@@ -26,7 +26,7 @@ Guía para Claude. Explica cómo producir documentos de la Cátedra de Estadíst
   En última instancia, la organización completa: <https://github.com/orgs/Catedra-de-Estadistica-FCE-UNL/repositories>.
   Los dos archivos que la IA necesita leer de este paquete son `GUIA.md` (esta guía) y `CLAUDE.md`.
 - **Documentos reales:** están en el repo `catedra-estadistica`, en `typst/<Materia>/`. Son la mejor referencia de uso. La estructura replica la del Drive:
-  - en la raíz: `Banners/`, consignas AATD, `Modalidad de Cursado/` y el programa;
+  - en la raíz: consignas AATD, `Modalidad de Cursado/` y el programa;
   - subcarpetas: `Actividades introductorias/`, `Cuadernos Interactivos de Estudio/` y `TP y Resoluciones/` (mismos nombres que en typst.app);
   - cada documento es una carpeta con su `main.typ`.
 
