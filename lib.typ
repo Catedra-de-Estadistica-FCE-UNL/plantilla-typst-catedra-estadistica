@@ -12,3 +12,4 @@
 #import "src/mate.typ": *
 #import "src/plantillas.typ": documento, cuaderno, sec, hoja-de-ruta, tp, consigna, examen
 #import "src/presentacion.typ": presentacion, indice, captura, ventana, leyenda, columnas, boton, flujo, portada-aula
+#import "src/chat.typ": chat, bot, vos, toque, aclaracion, opcion, planilla

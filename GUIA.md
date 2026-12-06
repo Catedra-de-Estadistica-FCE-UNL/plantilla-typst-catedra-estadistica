@@ -262,6 +262,24 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - `boton[↓]`: botón de la interfaz dentro del texto.
 - `flujo([Pull], ([Editar], [el documento]), [Push])`: pasos numerados con flechas; cada paso es contenido o (título, detalle).
 
+**Conversaciones de Telegram y planillas** (manuales de los bots; sirven en cualquier plantilla)
+- `chat(titulo: [Bot de profes], vos[/suspender], bot([¿En qué materia…?], botones: ([LA], [E1])), toque[LA], ...)`:
+  conversación con un bot, en globos. `titulo: none` la deja sin barra (para continuar una conversación al lado);
+  `ancho:`, `tam:` (8,8 pt) y `partir: true` para cortarla entre páginas.
+  - `bot([texto], botones: (...))`: mensaje del bot. Cada elemento de `botones` es una fila: un botón o un arreglo de
+    botones lado a lado: `botones: (([Hoy], [Mañana]), [Otro día])`.
+  - `vos[...]`: lo que escribe quien usa el bot (a la derecha). `toque[Se corre]`: toca un botón (no es un mensaje).
+  - `aclaracion[...]`: nota en cursiva en medio de la conversación.
+  - El texto de los mensajes se escribe como siempre (`*negrita*`, `_cursiva_`, `\` para cortar la línea). Un botón que
+    empieza con número y punto se escapa: `[1\. Armar el parcial]` (si no, Typst lo toma como lista numerada).
+- `planilla(([Fecha], [Estado], [N° de clase]), ([16/03/2027], [Clase], [1]), ..., grises: (2,), marcar: (0,))`:
+  réplica de una hoja de Google Sheets, con letras de columna y números de fila.
+  - `grises`: columnas (desde 0) que se calculan solas. `marcar`: filas (desde 0, sin el encabezado) resaltadas con el
+    acento, o pares `(fila, rol)`: `marcar: ((0, "acento"), (2, "ok"))`.
+  - `desde`: número de la primera fila de datos (2). `letras: ("A", "D", "E")` para columnas salteadas, o
+    `primera-letra: "C"`. `columnas:` (anchos), `tam:` (8 pt), `partir:`.
+- `opcion[Clase]`: valor de una lista desplegable de Sheets dentro del texto o de una tabla.
+
 **Tablas**
 
 `tabla(encabezado, ..filas, ...)`
@@ -349,5 +367,6 @@ src/graficos.typ     gráficos
 src/mate.typ         notación estadística
 src/plantillas.typ   documento, cuaderno, tp, consigna, examen, sec, hoja-de-ruta
 src/presentacion.typ presentacion, indice, captura, ventana, leyenda, columnas, boton, flujo
+src/chat.typ         chat, bot, vos, toque, aclaracion, opcion, planilla
 ejemplos/            documentos de prueba (excluidos del paquete)
 ```

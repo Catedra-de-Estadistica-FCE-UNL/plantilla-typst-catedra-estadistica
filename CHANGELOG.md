@@ -7,6 +7,10 @@ Al cambiar la versión hay que actualizar el import de los documentos (`@local/p
 
 Auditoría de los documentos: lo que se hacía con formato directo pasa al paquete.
 
+- Nuevos `chat(...)` con `bot`, `vos`, `toque` y `aclaracion` (conversación con un bot de Telegram, con teclados de
+  botones), `planilla(...)` (réplica de una hoja de Google Sheets con columnas calculadas en gris y filas resaltadas) y
+  `opcion[...]` (valor de un desplegable). Para el manual de los bots. Ejemplo: `ejemplos/manual.typ`.
+
 - Nuevos `etapa([...], ia: "ambar")` (título con semáforo a la derecha) y `escala-ia()` (los cinco niveles en una línea).
 - Nuevos `momentos(...)` (tarjetas `momento` en fila, del mismo alto; `momento` admite `alto:`) y `parte[...]` (barra «PARTE A · …»).
 - Nuevo `portada-aula(unidad:, titulo:, recursos:)`: réplica de la portada de una unidad del aula virtual.
