@@ -20,6 +20,7 @@ Auditoría de los documentos: lo que se hacía con formato directo pasa al paque
 - `inc` y `vf` con ancho fijo: las insignias V/F quedan alineadas en las resoluciones. `vf` toma el verde del rol `ok`.
 - `recurso`, `video` y `leer`: más aire y tres niveles (rótulo con la duración a la derecha; título y descripción; acción como botón suave). `video` dice «Ver el video».
 - Incisos de `tp`: a) en negrita del color primario, sin insignia de fondo.
+- Número de página en el encabezado de los documentos: en negrita del color de acento, sin caja (las diapositivas lo conservan).
 - `vof`: lista con filetes finos (letra en color, afirmación en cursiva y casillas V · F a la derecha para marcar), en lugar de una caja por afirmación.
 
 
