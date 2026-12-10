@@ -21,7 +21,7 @@
 #let _res(c) = estilos-resolucion.at(c.resoluciones)
 
 // Reglas de incisos para plantillas con actividades (las aplica tp y examen).
-//   estilo "caja": a) en insignia de color (TP);  "letra": a. en color (examen)
+//   estilo "caja": a) en negrita de color, con sangría fija (TP);  "letra": a. en color (examen)
 #let reglas-incisos(estilo, p, doc) = {
   let caja = estilo == "caja"
   let num(..ns) = {
@@ -29,8 +29,7 @@
     let f = if ns.len() == 1 { numbering("a", ns.at(0)) } else if ns.len() == 2 { numbering("i", ns.at(1)) } else { str(ns.last()) }
     _inciso.update(ns)
     if caja and ns.len() == 1 {
-      box(width: 0.85cm, align(left, box(fill: p.primario, radius: 3pt, inset: (x: 4pt, y: 2pt),
-        text(fill: white, weight: "bold", size: 8.5pt, f + ")"))))
+      box(width: 0.7cm, align(left, text(fill: p.primario, weight: "bold", f + ")")))
     } else if caja {
       box(width: 0.6cm, text(fill: p.primario, weight: "bold", f + ")"))
     } else {

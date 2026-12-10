@@ -199,7 +199,7 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - Parámetros: `titulo`, `puntos` (examen), `tiempo`, `ra` (`(1, 2)` se muestra "RA1 · RA2"; también acepta contenido) e `ia`.
 - `ia`: `"rojo"`, `"ambar-claro"`, `"ambar"`, `"verde-claro"`, `"verde"` (o 0–4). Agrega la franja "USO DE IA".
 
-**Incisos:** siempre con `+`; nunca con letras a mano. En `tp` se muestran como insignias a); en `examen`, como letras a. de color.
+**Incisos:** siempre con `+`; nunca con letras a mano. En `tp` se muestran como a) en negrita de color; en `examen`, como letras a. de color.
 
 **Soluciones y anotaciones:**
 - `solucion[...]`: se muestra solo con `resolucion: true`. El título se arma solo: "RESOLUCIÓN POSIBLE · ACTIVIDAD n · INCISO b" en TP y "SOLUCIÓN …" en examen.
