@@ -54,9 +54,10 @@
       if grilla { place(top + left, dy: Y(val), line(length: W, stroke: 0.4pt + p.grilla)) }
       place(top + left, dx: -1.05cm, dy: Y(val) - 4.5pt, box(width: 0.95cm, align(right, text(size: 7.5pt, _n(val, desde: miles)))))
     }
+    // orden de dibujo: grilla, contenido y, encima, los ejes (que el borde de las barras no los tape)
+    #contenido
     #if eje-y { place(top + left, line(start: (0pt, 0pt), end: (0pt, H), stroke: 0.6pt + p.secundario)) }
     #place(top + left, line(start: (0pt, H), end: (W, H), stroke: 0.6pt + p.secundario))
-    #contenido
     #for (x, lab) in xticks {
       place(top + left, dx: x - 1cm, dy: H + 3pt, box(width: 2cm, align(center, text(size: 7.5pt, lab))))
     }
@@ -282,12 +283,12 @@
 // ---------------------------------------------------------------------------
 // Diagrama de caja: caja-bigotes(2, 5, 7, 11, 15, atipicos: (24,), extremos: (38,))
 // ---------------------------------------------------------------------------
-//   referencias: auto = muestra «○ valor alejado · × valor muy alejado» si hay atípicos; true / false para forzar
-//   rotulos: true nombra cada parte (extremos de las colas, Q1, Me, Q3 y las colas), para ilustrar el diagrama;
+//   referencias: true agrega debajo «○ valor alejado · × valor muy alejado» (por defecto no: se explica en el texto)
+//   rotulos: true nombra cada parte (extremos de las colas, Q1, Me, Q3, las colas y cada atípico), para ilustrar el diagrama;
 //            también acepta cinco contenidos propios (extremo izquierdo, Q1, Me, Q3, extremo derecho).
 //   eje: false quita la escala (diagramas ilustrativos sin datos).
 #let caja-bigotes(minimo, q1, mediana, q3, maximo, atipicos: (), extremos: (),
-  desde: auto, hasta: auto, paso: auto, xlab: none, ancho: 12cm, color-mediana: auto, referencias: auto,
+  desde: auto, hasta: auto, paso: auto, xlab: none, ancho: 12cm, color-mediana: auto, referencias: false,
   rotulos: false, eje: true) = context {
   let p = tema()
   let todos = (minimo, maximo) + atipicos + extremos
@@ -327,6 +328,8 @@
       if rotulos == true {
         et((X(minimo) + X(q1)) / 2, yc - 0.42cm, [cola])
         et((X(q3) + X(maximo)) / 2, yc - 0.42cm, [cola])
+        for val in atipicos { et(X(val), yc - 0.42cm, [valor alejado]) }
+        for val in extremos { et(X(val), yc - 0.42cm, [valor muy alejado]) }
       }
     }
     #if eje {

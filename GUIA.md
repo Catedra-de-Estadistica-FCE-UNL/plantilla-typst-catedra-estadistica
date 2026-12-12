@@ -338,7 +338,7 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 | `lineas(etiquetas, serie1, (v: serie2, color: p.acento, grosor: 1.3pt, trazo: (paint: ..., dash: "dashed"), puntos: false), leyenda:, cada: 2, sombra: (i0, i1), grosor:, radio:, miles:, eje-y:)` | series de tiempo; `none` corta la línea |
 | `referencias(((t, color), ...), linea: true)` | leyenda suelta |
 | `dispersion(((x, y), ...), recta: (a, b), residuos:, cero:, xmin:, xmax:, xpaso:, ymin:, ymax:, ypaso:, radio:)` | dispersión y residuos; `residuos: true` dibuja el error de cada punto respecto de la recta |
-| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:, rotulos:, eje:)` | diagrama de caja; si hay atípicos agrega solo las referencias (○ alejado · × muy alejado). `rotulos: true, eje: false`: diagrama ilustrativo con sus partes nombradas |
+| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:, rotulos:, eje:)` | diagrama de caja (○ alejado · × muy alejado; `referencias: true` agrega debajo qué es cada símbolo). `rotulos: true, eje: false`: diagrama ilustrativo con sus partes nombradas, incluido cada atípico |
 | `particion((25, 25, 25, 25), cortes: ($Q_1$, $Me$, $Q_3$), extremos: ($x_((1))$, $x_((n))$))` | lote ordenado dividido en tramos (percentiles, cuartiles, deciles); `rotulos:` cambia el texto de los tramos |
 | `torta((("Efectivo", 45), ("Débito", 30, color)), sufijo: " %")` | torta; el tercer elemento opcional es el color |
 | `lorenz(p-acum, q-acum)` | curva de Lorenz |
