@@ -7,6 +7,15 @@ Al cambiar la versión hay que actualizar el import de los documentos (`@local/p
 
 Auditoría de los documentos: lo que se hacía con formato directo pasa al paquete.
 
+- `histograma` con corte en el eje de la variable: el primer rectángulo queda separado del eje vertical, con las dos
+  barras oblicuas en el hueco y el 0 en el origen, para que el corte se vea.
+- `caja-bigotes`: los valores muy alejados se marcan con una cruz (antes, un círculo relleno). Nuevos `rotulos: true`
+  (nombra Q1, Me, Q3, las colas y sus extremos, para ilustrar el diagrama) y `eje: false` (sin escala).
+- `dispersion(..., residuos: true)`: une cada punto con la recta mediante un segmento vertical (el error $e_i$).
+- Nuevo `particion(partes, cortes:, extremos:)`: barra del lote ordenado dividida en tramos, para ilustrar percentiles,
+  cuartiles y deciles.
+- Una `formula` dentro de una caja (por ejemplo, en una `defi`) se dibuja sobre blanco.
+
 - Nuevos `chat(...)` con `bot`, `vos`, `toque` y `aclaracion` (conversación con un bot de Telegram, con teclados de
   botones), `planilla(...)` (réplica de una hoja de Google Sheets con columnas calculadas en gris y filas resaltadas) y
   `opcion[...]` (valor de un desplegable). Para el manual de los bots. Ejemplo: `ejemplos/manual.typ`.

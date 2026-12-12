@@ -25,12 +25,17 @@
 // Compatibilidad: antes era una pestaña sólida; ahora es el rótulo común.
 #let pestana(c, t, filete: none) = _con-rotulo(c, t)
 
+// Dentro de una caja de fondo suave: las fórmulas que van adentro (por ejemplo, en una defi) se dibujan sobre blanco.
+#let _en-caja = state("catedra-en-caja", false)
+
 // Caja de fondo suave con el rótulo adentro. Base de defi, concepto y tener.
 #let caja(titulo, cuerpo, color: "primario", partir: false) = context {
   let (c, s) = rol(tema(), color)
   block(breakable: partir, fill: s, radius: 3pt, inset: (x: 12pt, y: 10pt), width: 100%, above: 10pt, below: 10pt)[
     #_con-rotulo(c, titulo)
+    #_en-caja.update(true)
     #cuerpo
+    #_en-caja.update(false)
   ]
 }
 
@@ -95,7 +100,7 @@
     let p = tema()
     let n = if numero == auto { _numero-formula(counter(figure.where(kind: "catedra-formula")).get().first()) } else [(#numero)]
     block(breakable: false, above: 7pt, below: 7pt, width: 100%,
-      box(fill: p.primario-suave, radius: 3pt, inset: (x: 12pt, y: 9pt), width: 100%,
+      box(fill: if _en-caja.get() { white } else { p.primario-suave }, radius: 3pt, inset: (x: 12pt, y: 9pt), width: 100%,
         grid(columns: (4.3cm, 1fr, 1.2cm), align: (left + horizon, center + horizon, right + horizon),
           {
             set par(justify: false, leading: 0.5em)

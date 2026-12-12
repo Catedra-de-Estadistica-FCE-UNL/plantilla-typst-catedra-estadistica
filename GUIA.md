@@ -219,8 +219,10 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 ## 4. Componentes de contenido
 
 **Cajas** (criterio de diseño: fondo suave sin bordes, o filete fino; nunca filete grueso a un costado ni pestañas; rótulo único en versalitas chicas dentro de la caja; sin íconos decorativos)
-- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`. `defi` y `concepto` son cajas de fondo suave; `ejemplo` va sin fondo, entre un filete de acento arriba y uno fino abajo (los gráficos quedan sobre blanco). `defi` admite `ejemplos: [...]` (casos breves al pie, con el rótulo «Ejemplos:»).
-- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true`, `en-linea: true` (título en negrita en la misma línea) y `ejemplo: [...]` (al pie, con el rótulo «Ejemplo.»). `borde:` se acepta por compatibilidad, pero ya no dibuja nada.
+- `defi("Término")[...]`, `concepto("Título")[...]`, `ejemplo("Título")[...]`. `defi` y `concepto` son cajas de fondo suave; `ejemplo` va sin fondo, entre un filete de acento arriba y uno fino abajo (los gráficos quedan sobre blanco).
+  - **La `defi` lleva solo la definición.** Los ejemplos, las propiedades y las consecuencias van en un párrafo a continuación (no se usa `ejemplos:`, que queda por compatibilidad).
+  - **Si la definición es una fórmula, la `formula` va dentro de la `defi`** (se dibuja sobre blanco): `#defi("Varianza")[Es ...: #formula([Varianza], $...$)]`.
+- `tener[...]`: opciones `titulo: [OTRO]`, `titulo: none`, `color: "primario"`, `partir: true` y `en-linea: true` (título en negrita en la misma línea). Un ejemplo va en su propio `ejemplo(...)` a continuación (`ejemplo:` queda por compatibilidad). `borde:` se acepta por compatibilidad, pero ya no dibuja nada.
 - `caja(titulo, cuerpo, color:, partir:)`: base de las anteriores.
 - `recuadro([Título])[...]`: fondo suave del color primario, con título.
 - `pregunta("En la gestión")[¿...?]` y `argumentar("Contraejemplo")[...]`. La pregunta va sin caja (rótulo y texto grande); `argumentar`, en una caja de filete fino.
@@ -332,11 +334,12 @@ Todos toman los colores de la paleta y calculan la escala si no se indica. `min:
 | `barras-h((("Situación", 61), ("Otro", 12)), max:, sufijo:)` | barras horizontales sin ejes |
 | `barras-v((("1.er trim.", 38), ("2.º trim.", 52)), max:)` | columnas simples sin ejes |
 | `bastones(valores, frecuencias)` | variable discreta |
-| `histograma(bordes, frecuencias, densidad:, etiquetas:, relleno:, borde:, miles:, corte:)` | `bordes` tiene un elemento más que `frecuencias` |
+| `histograma(bordes, frecuencias, densidad:, etiquetas:, relleno:, borde:, miles:, corte:)` | `bordes` tiene un elemento más que `frecuencias`; si no empieza en 0, corta el eje (hueco con dos barras oblicuas); `corte: false` lo evita |
 | `lineas(etiquetas, serie1, (v: serie2, color: p.acento, grosor: 1.3pt, trazo: (paint: ..., dash: "dashed"), puntos: false), leyenda:, cada: 2, sombra: (i0, i1), grosor:, radio:, miles:, eje-y:)` | series de tiempo; `none` corta la línea |
 | `referencias(((t, color), ...), linea: true)` | leyenda suelta |
-| `dispersion(((x, y), ...), recta: (a, b), cero:, xmin:, xmax:, xpaso:, ymin:, ymax:, ypaso:, radio:)` | dispersión y residuos |
-| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:)` | diagrama de caja; si hay atípicos agrega solo las referencias (○ alejado · ● muy alejado) |
+| `dispersion(((x, y), ...), recta: (a, b), residuos:, cero:, xmin:, xmax:, xpaso:, ymin:, ymax:, ypaso:, radio:)` | dispersión y residuos; `residuos: true` dibuja el error de cada punto respecto de la recta |
+| `caja-bigotes(min, q1, me, q3, max, atipicos: (), extremos: (), color-mediana:, rotulos:, eje:)` | diagrama de caja; si hay atípicos agrega solo las referencias (○ alejado · × muy alejado). `rotulos: true, eje: false`: diagrama ilustrativo con sus partes nombradas |
+| `particion((25, 25, 25, 25), cortes: ($Q_1$, $Me$, $Q_3$), extremos: ($x_((1))$, $x_((n))$))` | lote ordenado dividido en tramos (percentiles, cuartiles, deciles); `rotulos:` cambia el texto de los tramos |
 | `torta((("Efectivo", 45), ("Débito", 30, color)), sufijo: " %")` | torta; el tercer elemento opcional es el color |
 | `lorenz(p-acum, q-acum)` | curva de Lorenz |
 | `bidireccional(cats, variaciones, xlab:)` | variaciones +/− |

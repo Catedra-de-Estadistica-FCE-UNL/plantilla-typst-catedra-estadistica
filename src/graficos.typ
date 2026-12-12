@@ -178,10 +178,12 @@
   let Y(val) = alto - (val - a) / (b - a) * alto
   let x0 = bordes.first()
   let x1 = bordes.last()
-  let X(val) = (val - x0) / (x1 - x0) * ancho
   let cortar = if corte == auto { x0 != 0 } else { corte }
+  // con corte, el primer rectángulo se separa del eje vertical y el hueco lleva las dos barras oblicuas
+  let hueco = if cortar { 0.7cm } else { 0pt }
+  let X(val) = hueco + (val - x0) / (x1 - x0) * (ancho - hueco)
   ejes(ancho, alto, y, xlab: xlab, ylab: ylab, miles: miles,
-    xticks: bordes.map(val => (X(val), num(val, desde: miles))),
+    xticks: (if cortar { ((0pt, num(0)),) } else { () }) + bordes.map(val => (X(val), num(val, desde: miles))),
     {
       for (i, val) in alturas.enumerate() {
         let xa = X(bordes.at(i))
@@ -190,7 +192,7 @@
         if etiquetas { place(top + left, dx: xa, dy: Y(val) - 11pt, box(width: xb - xa, align(center, text(size: 7.5pt, num(frecuencias.at(i), dec: dec))))) }
       }
       if cortar {
-        for dx in (0.15cm, 0.3cm) {
+        for dx in (hueco / 2 - 0.08cm, hueco / 2 + 0.08cm) {
           place(top + left, line(start: (dx - 2pt, alto + 5pt), end: (dx + 4pt, alto - 5pt), stroke: 1pt + p.tinta))
         }
       }
@@ -247,8 +249,9 @@
 // ---------------------------------------------------------------------------
 // Dispersión con recta opcional: dispersion(((2, 22), (4, 20)), recta: (18.5, 1.6))
 // recta: (a, b) para y = a + b x.  cero: línea horizontal en y = 0 (residuos).
+// residuos: true (con recta) une cada punto con la recta mediante un segmento vertical: el error e_i.
 // ---------------------------------------------------------------------------
-#let dispersion(puntos, recta: none, cero: false, xlab: none, ylab: none,
+#let dispersion(puntos, recta: none, cero: false, residuos: false, xlab: none, ylab: none,
   xmin: auto, xmax: auto, xpaso: auto, ymin: auto, ymax: auto, ypaso: auto,
   ancho: 10cm, alto: 5cm, radio: 2.6pt) = context {
   let p = tema()
@@ -266,6 +269,11 @@
       if recta != none {
         let (r0, r1) = recta
         place(top + left, line(start: (X(xa), Y(r0 + r1 * xa)), end: (X(xb), Y(r0 + r1 * xb)), stroke: 1.3pt + p.acento))
+        if residuos {
+          for (x, yy) in puntos {
+            place(top + left, line(start: (X(x), Y(yy)), end: (X(x), Y(r0 + r1 * x)), stroke: 1.1pt + p.secundario))
+          }
+        }
       }
       for (x, yy) in puntos { place(top + left, dx: X(x) - radio, dy: Y(yy) - radio, circle(radius: radio, fill: p.primario)) }
     })
@@ -274,20 +282,33 @@
 // ---------------------------------------------------------------------------
 // Diagrama de caja: caja-bigotes(2, 5, 7, 11, 15, atipicos: (24,), extremos: (38,))
 // ---------------------------------------------------------------------------
-//   referencias: auto = muestra «○ valor alejado · ● valor muy alejado» si hay atípicos; true / false para forzar
+//   referencias: auto = muestra «○ valor alejado · × valor muy alejado» si hay atípicos; true / false para forzar
+//   rotulos: true nombra cada parte (extremos de las colas, Q1, Me, Q3 y las colas), para ilustrar el diagrama;
+//            también acepta cinco contenidos propios (extremo izquierdo, Q1, Me, Q3, extremo derecho).
+//   eje: false quita la escala (diagramas ilustrativos sin datos).
 #let caja-bigotes(minimo, q1, mediana, q3, maximo, atipicos: (), extremos: (),
-  desde: auto, hasta: auto, paso: auto, xlab: none, ancho: 12cm, color-mediana: auto, referencias: auto) = context {
+  desde: auto, hasta: auto, paso: auto, xlab: none, ancho: 12cm, color-mediana: auto, referencias: auto,
+  rotulos: false, eje: true) = context {
   let p = tema()
   let todos = (minimo, maximo) + atipicos + extremos
   let (xa, xb, st) = escala(calc.min(..todos), calc.max(..todos), paso: paso, min: desde, max: hasta)
   let X(val) = (val - xa) / (xb - xa) * ancho
-  let yc = 0.9cm
+  let arriba = if rotulos != false { 0.55cm } else { 0cm }
+  let yc = arriba + 0.9cm
   let hb = 0.5cm
   let tr = 1.2pt + p.primario
   let alejado = circle(radius: 4pt, fill: white, stroke: 1.4pt + p.acento)
-  let muy-alejado = circle(radius: 4pt, fill: p.acento)
+  let muy-alejado = box(width: 8pt, height: 8pt, {
+    place(line(start: (0pt, 0pt), end: (8pt, 8pt), stroke: 1.8pt + p.acento))
+    place(line(start: (0pt, 8pt), end: (8pt, 0pt), stroke: 1.8pt + p.acento))
+  })
   let refs = if referencias == auto { atipicos.len() + extremos.len() > 0 } else { referencias }
-  box(width: ancho + 0.6cm, height: if refs { 3.15cm } else { 2.6cm }, inset: (left: 0.3cm, top: 0.1cm))[
+  let ye = arriba + 1.6cm                                  // línea de la escala
+  let yl = if eje { ye + 0.55cm } else { ye }               // rótulo del eje
+  let yr = (if xlab != none { yl + 0.5cm } else { yl }) + 0.05cm   // referencias
+  let alto = (if refs { yr + 0.5cm } else if xlab != none { yl + 0.45cm } else { yl })
+  let et(x, dy, cuerpo) = place(top + left, dx: x - 1.5cm, dy: dy, box(width: 3cm, align(center, text(size: 8pt, fill: p.secundario, cuerpo))))
+  box(width: ancho + 0.6cm, height: alto, inset: (left: 0.3cm, top: 0.1cm))[
     #place(top + left, dx: X(q1), dy: yc - hb / 2, rect(width: X(q3) - X(q1), height: hb, stroke: 1.4pt + p.primario))
     #place(top + left, line(start: (X(mediana), yc - hb / 2), end: (X(mediana), yc + hb / 2), stroke: 2pt + (if color-mediana == auto { p.primario } else { _color(p, color-mediana) })))
     #place(top + left, line(start: (X(minimo), yc), end: (X(q1), yc), stroke: tr))
@@ -295,16 +316,65 @@
     #for val in (minimo, maximo) { place(top + left, line(start: (X(val), yc - 0.15cm), end: (X(val), yc + 0.15cm), stroke: tr)) }
     #for val in atipicos { place(top + left, dx: X(val) - 4pt, dy: yc - 4pt, alejado) }
     #for val in extremos { place(top + left, dx: X(val) - 4pt, dy: yc - 4pt, muy-alejado) }
-    #place(top + left, dy: 1.6cm, line(length: ancho, stroke: 0.6pt + p.secundario))
-    #for val in _ticks(xa, xb, st) {
-      place(top + left, line(start: (X(val), 1.6cm), end: (X(val), 1.7cm), stroke: 0.6pt + p.secundario))
-      place(top + left, dx: X(val) - 0.5cm, dy: 1.75cm, box(width: 1cm, align(center, text(size: 7.5pt, _n(val)))))
+    #if rotulos != false {
+      let izq = if atipicos.any(v => v < q1) or extremos.any(v => v < q1) { [menor valor no atípico] } else { [mínimo] }
+      let der = if atipicos.any(v => v > q3) or extremos.any(v => v > q3) { [mayor valor no atípico] } else { [máximo] }
+      let r = if rotulos == true { (izq, $Q_1$, $upright("Me")$, $Q_3$, der) } else { rotulos }
+      // Q1, Me y Q3 arriba de la caja; los extremos de las colas, debajo; «cola», arriba de cada cola
+      let ya = yc - hb / 2 - 0.45cm
+      for (val, t) in ((q1, r.at(1)), (mediana, r.at(2)), (q3, r.at(3))) { et(X(val), ya, t) }
+      for (val, t) in ((minimo, r.at(0)), (maximo, r.at(4))) { et(X(val), yc + 0.22cm, t) }
+      if rotulos == true {
+        et((X(minimo) + X(q1)) / 2, yc - 0.42cm, [cola])
+        et((X(q3) + X(maximo)) / 2, yc - 0.42cm, [cola])
+      }
     }
-    #if xlab != none { place(top + left, dy: 2.15cm, box(width: ancho, align(center, text(size: 8.5pt, fill: p.secundario, xlab)))) }
+    #if eje {
+      place(top + left, dy: ye, line(length: ancho, stroke: 0.6pt + p.secundario))
+      for val in _ticks(xa, xb, st) {
+        place(top + left, line(start: (X(val), ye), end: (X(val), ye + 0.1cm), stroke: 0.6pt + p.secundario))
+        place(top + left, dx: X(val) - 0.5cm, dy: ye + 0.15cm, box(width: 1cm, align(center, text(size: 7.5pt, _n(val)))))
+      }
+    }
+    #if xlab != none { place(top + left, dy: yl, box(width: ancho, align(center, text(size: 8.5pt, fill: p.secundario, xlab)))) }
     #if refs {
       let item(s, t) = box[#box(baseline: 1.5pt, s) #h(3pt) #t]
-      place(top + left, dy: 2.65cm, box(width: ancho, align(center, text(size: 8pt, fill: p.secundario,
+      place(top + left, dy: yr, box(width: ancho, align(center, text(size: 8pt, fill: p.secundario,
         [#item(alejado)[valor alejado] #h(14pt) #item(muy-alejado)[valor muy alejado]]))))
+    }
+  ]
+}
+
+// ---------------------------------------------------------------------------
+// Partición del lote ordenado (para ilustrar percentiles, cuartiles y deciles):
+//   particion((25, 25, 25, 25), cortes: ($Q_1$, $Me$, $Q_3$), extremos: ($x_((1))$, $x_((n))$))
+// partes: proporción de datos de cada tramo (se rotula «25 %» salvo que se den rotulos:).
+// cortes: rótulos de los valores que separan los tramos, arriba de la barra.
+// extremos: rótulos debajo de los dos extremos (menor y mayor dato).
+// ---------------------------------------------------------------------------
+#let particion(partes, cortes: (), extremos: none, rotulos: auto, ancho: 12cm, alto: 0.7cm) = context {
+  let p = tema()
+  let total = partes.sum()
+  let bordes = (0pt,)
+  for v in partes { bordes.push(bordes.last() + v / total * ancho) }
+  let rs = if rotulos == auto { partes.map(v => [#num(v) % de los datos]) } else { rotulos }
+  let y0 = if cortes.len() > 0 { 0.5cm } else { 0cm }
+  let abajo = if extremos != none { 0.5cm } else { 0.05cm }
+  box(width: ancho + 1cm, height: y0 + alto + abajo, inset: (left: 0.5cm))[
+    #for (i, v) in partes.enumerate() {
+      place(top + left, dx: bordes.at(i), dy: y0, rect(width: bordes.at(i + 1) - bordes.at(i), height: alto,
+        fill: if calc.rem(i, 2) == 0 { p.primario-suave } else { p.neutro-suave }, stroke: 0.6pt + p.primario,
+        align(center + horizon, text(size: 8pt, fill: p.tinta, rs.at(i)))))
+    }
+    #for (i, c) in cortes.enumerate() {
+      let x = bordes.at(i + 1)
+      place(top + left, line(start: (x, y0 - 0.12cm), end: (x, y0 + alto + 0.05cm), stroke: 1.6pt + p.acento))
+      place(top + left, dx: x - 1.5cm, dy: 0cm, box(width: 3cm, align(center, text(size: 8.5pt, fill: p.acento, c))))
+    }
+    #if extremos != none {
+      for (x, t) in ((0pt, extremos.at(0)), (ancho, extremos.at(1))) {
+        place(top + left, dx: x - 1.5cm, dy: y0 + alto + 0.1cm, box(width: 3cm, align(center, text(size: 8pt, fill: p.secundario, t))))
+      }
     }
   ]
 }
