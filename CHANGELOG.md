@@ -24,6 +24,7 @@ Auditoría de los documentos: lo que se hacía con formato directo pasa al paque
   («Sin IA ●○○○○ … ○○○○● IA como copiloto»).
 - Semáforo de IA: las luces apagadas quedan al 40 % de opacidad, para que la encendida se distinga de un vistazo.
   `luces(n, radio:)` admite otro tamaño.
+- `tabla-ia()` sin la columna con el nombre del color: las luces y qué permite cada nivel.
 - Nuevos `momentos(...)` (tarjetas `momento` en fila, del mismo alto; `momento` admite `alto:`) y `parte[...]` (barra «PARTE A · …»).
 - Nuevo `portada-aula(unidad:, titulo:, recursos:)`: réplica de la portada de una unidad del aula virtual.
 - `figura(..., epigrafe: [...])`; `lote(..., dec:, rotulo:)`; `recurso(titulo, none, ...)` sin enlace.

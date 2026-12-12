@@ -45,13 +45,12 @@
       luces(n), text(fill: x.color.darken(25%), weight: "bold", size: 8.5pt)[USO DE IA: #upper(x.nombre)], text(size: 8.5pt)[*#x.titulo* #x.desc]))
 }
 
-// Tabla de referencia de los cinco niveles.
+// Tabla de referencia de los cinco niveles: las luces y qué permite cada uno (sin el nombre del color).
 #let tabla-ia() = table(
-  columns: (1.9cm, 2.1cm, 1fr), stroke: none, inset: (x: 4pt, y: 4pt), align: left + horizon,
+  columns: (auto, 1fr), column-gutter: 6pt, stroke: none, inset: (x: 4pt, y: 4pt), align: left + horizon,
   fill: (_, y) => if calc.even(y) { rgb("#f7f8fa") },
   ..niveles-ia.enumerate().map(((i, x)) => (
-    luces(i), text(fill: x.color.darken(20%), weight: "bold", size: 9.5pt, x.nombre),
-    text(size: 8.8pt)[*#x.titulo* #x.desc])).flatten())
+    luces(i), text(size: 8.8pt)[*#x.titulo* #x.desc])).flatten())
 
 // Párrafo estándar del semáforo para las consignas generales de un TP.
 //   declaracion: auto = texto estándar; none = sin texto; o contenido propio
