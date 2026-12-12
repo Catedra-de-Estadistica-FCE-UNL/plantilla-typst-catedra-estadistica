@@ -71,7 +71,7 @@
       set text(size: 8.5pt, fill: p.secundario)
       grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
         [#text(fill: p.primario, weight: "bold", a.nombre)#if detalle != none [ · #detalle]],
-        text(fill: p.acento, weight: "bold", counter(page).display()))
+        text(fill: p.primario, weight: "bold", counter(page).display()))
     },
     footer: {
       set text(size: 8pt, fill: p.secundario)

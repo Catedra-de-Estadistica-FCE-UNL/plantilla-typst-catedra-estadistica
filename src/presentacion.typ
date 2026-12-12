@@ -114,7 +114,7 @@
       set text(size: 6.5pt, fill: p.secundario)
       grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
         [#a.nombre · FCE-UNL#if detalle-pagina != none [ · #detalle-pagina]],
-        box(fill: p.acento, inset: (x: 5pt, y: 2.5pt), text(fill: white, weight: "bold", counter(page).display())))
+        box(fill: p.primario, inset: (x: 5pt, y: 2.5pt), text(fill: white, weight: "bold", counter(page).display())))
     })
   set list(spacing: 0.65em, marker: (text(fill: p.acento)[•], text(fill: p.acento)[–]))
   set enum(spacing: 0.65em, numbering: n => text(fill: p.acento, weight: "bold")[#n.])
