@@ -10,17 +10,17 @@ Ustedes son un equipo de cinco administradores que acaba de incorporarse a una o
 
 = Qué tienen que hacer
 
-== Etapa 1 · Entender los datos y formular las preguntas #h(1fr) #semaforo("ambar")
+#etapa([Etapa 1 · Entender los datos y formular las preguntas], ia: "ambar")
 
 + Lean la ficha de la organización y describan la base.
 + Formulen entre *tres y cinco preguntas* que la dirección necesita responder.
 
-== Etapa 5 · El tablero #h(1fr) #semaforo("verde")
+#etapa([Etapa 5 · El tablero], ia: "verde")
 
 + Diseñen un tablero de una sola pantalla.
 
 #tener(titulo: [Semáforo de uso de la IA], color: "acento")[
-  #semaforo("rojo") sin IA · #semaforo("ambar-claro") · #semaforo("ambar") · #semaforo("verde-claro") · #semaforo("verde") IA como copiloto.
+  #escala-ia()
 ]
 
 = Cómo se evalúa

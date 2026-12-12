@@ -210,9 +210,9 @@ Parámetros opcionales: `sigla: "AATD"` y `nombre: [Actividad Aplicada para la T
 - **Dentro de soluciones:** `conclusion[...]`, `evaluacion[...]`, `verdadero`, `falso`.
 - **Enunciados:** `vof("a")[enunciado]` (sin letra se numera solo): renglón entre filetes finos con casillas V · F para marcar; y `vf("V")`.
 - **Demostraciones:** `pasos(($...$, $...$), titulo: [...])` arma una tabla de pasos con la justificación en blanco; `just([...], [...])` produce la lista (1), (2).
-- **Encuadre:** `consignas[...]`, `semaforo-ia(declaracion: auto | none | [...])`, `luces(n)`, `semaforo(n)`, `tabla-ia()`.
-- `etapa([Etapa 1 · Entender los datos], ia: "ambar")`: título de nivel 2 con el semáforo a la derecha (consignas de AATD).
-- `escala-ia()`: los cinco niveles en una línea («Rojo sin IA · … · Verde IA como copiloto»).
+- **Encuadre:** `consignas[...]`, `semaforo-ia(declaracion: auto | none | [...])`, `luces(n, radio: 4pt)` (las cinco luces, la del nivel encendida), `semaforo(n)` (una luz con el nombre), `tabla-ia()`.
+- `etapa([Etapa 1 · Entender los datos], ia: "ambar")`: título de nivel 2 con las cinco luces a la derecha, sin el nombre del nivel (consignas de AATD).
+- `escala-ia()`: la escala en una línea («Sin IA ●○○○○ … ○○○○● IA como copiloto»).
 
 ---
 

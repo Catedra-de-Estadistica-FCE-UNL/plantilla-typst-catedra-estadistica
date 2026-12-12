@@ -23,11 +23,12 @@
   r.first()
 }
 
-// Cinco luces con la del nivel encendida.
-#let luces(n) = {
+// Cinco luces con la del nivel encendida; las apagadas, pálidas y al 40 % de opacidad.
+#let luces(n, radio: 4pt) = {
   let i = niveles-ia.position(x => x.clave == nivel-ia(n).clave)
-  box(baseline: 2pt, stack(dir: ltr, spacing: 2.5pt, ..niveles-ia.enumerate().map(((j, x)) =>
-    circle(radius: 4pt, stroke: 0.6pt + x.color, fill: if i == j { x.color } else { x.color.lighten(75%) }))))
+  box(baseline: radio / 2, stack(dir: ltr, spacing: radio * 0.6, ..niveles-ia.enumerate().map(((j, x)) =>
+    if i == j { circle(radius: radio, stroke: 0.6pt + x.color, fill: x.color) }
+    else { circle(radius: radio, stroke: 0.6pt + x.color.transparentize(60%), fill: x.color.lighten(80%).transparentize(60%)) })))
 }
 
 // Una luz con el nombre del nivel (para usar en línea o en títulos).
@@ -60,8 +61,8 @@
   #if declaracion == auto [Si se usa IA, la entrega incluye una breve *declaración de uso*: qué herramienta, para qué se usó y qué se verificó en forma personal.] else { declaracion }
 ]
 
-// Leyenda breve de los cinco niveles en una línea (consignas de AATD).
-#let escala-ia() = [#semaforo("rojo") sin IA · #semaforo("ambar-claro") · #semaforo("ambar") · #semaforo("verde-claro") · #semaforo("verde") IA como copiloto.]
+// Leyenda breve de la escala en una línea (consignas de AATD): de «Sin IA» a «IA como copiloto».
+#let escala-ia() = [Sin IA #h(4pt) #luces(0, radio: 5pt) #h(4pt) … #h(4pt) #luces(4, radio: 5pt) #h(4pt) IA como copiloto.]
 
-// Título de etapa (nivel 2) con el semáforo de IA a la derecha: etapa([Entender los datos], ia: "ambar")
-#let etapa(titulo, ia: none) = heading(level: 2, if ia == none { titulo } else [#titulo #h(1fr) #semaforo(ia)])
+// Título de etapa (nivel 2) con las cinco luces de IA a la derecha: etapa([Entender los datos], ia: "ambar")
+#let etapa(titulo, ia: none) = heading(level: 2, if ia == none { titulo } else [#titulo #h(1fr) #luces(ia, radio: 5pt)])

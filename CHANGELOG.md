@@ -20,7 +20,10 @@ Auditoría de los documentos: lo que se hacía con formato directo pasa al paque
   botones), `planilla(...)` (réplica de una hoja de Google Sheets con columnas calculadas en gris y filas resaltadas) y
   `opcion[...]` (valor de un desplegable). Para el manual de los bots. Ejemplo: `ejemplos/manual.typ`.
 
-- Nuevos `etapa([...], ia: "ambar")` (título con semáforo a la derecha) y `escala-ia()` (los cinco niveles en una línea).
+- Nuevos `etapa([...], ia: "ambar")` (título con las cinco luces de IA a la derecha, sin el nombre del nivel) y `escala-ia()`
+  («Sin IA ●○○○○ … ○○○○● IA como copiloto»).
+- Semáforo de IA: las luces apagadas quedan al 40 % de opacidad, para que la encendida se distinga de un vistazo.
+  `luces(n, radio:)` admite otro tamaño.
 - Nuevos `momentos(...)` (tarjetas `momento` en fila, del mismo alto; `momento` admite `alto:`) y `parte[...]` (barra «PARTE A · …»).
 - Nuevo `portada-aula(unidad:, titulo:, recursos:)`: réplica de la portada de una unidad del aula virtual.
 - `figura(..., epigrafe: [...])`; `lote(..., dec:, rotulo:)`; `recurso(titulo, none, ...)` sin enlace.
